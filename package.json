@@ -23,7 +23,8 @@
     "vite": "8.3.8",
     "serialize-javascript": "7.1.4",
     "@capacitor/cli": {
-      "glob": "14.0.6"
+      "glob": "14.0.6",
+      "tar": "8.1.0"
     }
   },
   "dependencies": {
