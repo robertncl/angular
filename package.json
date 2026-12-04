@@ -22,6 +22,9 @@
     "jose": "6.2.17",
     "vite": "8.3.8",
     "serialize-javascript": "7.1.4",
+    "@angular-devkit/build-angular": {
+      "terser": "5.51.4"
+    },
     "@capacitor/cli": {
       "glob": "14.0.6",
       "tar": "8.1.0"
