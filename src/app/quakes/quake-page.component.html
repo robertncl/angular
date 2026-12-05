@@ -1,0 +1,310 @@
+<app-site-header [tagline]="t().quakes.tagline">
+  <p status class="updated" aria-live="polite">
+    @if (updatedAt(); as at) {
+      {{ t().quakes.updated(localTime(at)) }}
+    } @else if (loading()) {
+      {{ t().quakes.loading }}
+    }
+  </p>
+  <button type="button" class="button button--secondary" (click)="refresh()" [attr.aria-busy]="loading()">
+    <svg class="icon refresh-icon" [class.is-spinning]="loading()" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v5h-5" />
+    </svg>
+    {{ t().refresh }}
+  </button>
+</app-site-header>
+
+<main id="content" class="page" tabindex="-1">
+  @if (loadError(); as error) {
+    <div class="alert banner" data-tone="danger" role="alert">
+      <svg class="icon alert__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15 9-6 6" />
+        <path d="m9 9 6 6" />
+      </svg>
+      <div class="alert__content">
+        <p class="alert__title">{{ t().quakes.loadErrorTitle }}</p>
+        <p class="alert__body">{{ errorText(error) }}</p>
+        <div class="alert__actions">
+          <button type="button" class="button button--secondary" (click)="refresh()">{{ t().tryAgain }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- The latest significant quake leads the page, whatever the filters. -->
+  <section class="overview" aria-labelledby="overview-title">
+    <p class="label overview__kicker">{{ t().quakes.latestKicker }}</p>
+    @if (latest(); as q) {
+      <h2 id="overview-title" class="overview__headline">{{ t().quakes.latestHeadline(magnitude(q.mag), place(q)) }}</h2>
+      <p class="latest__meta">
+        <time [attr.datetime]="iso(q.time)">{{ t().quakes.latestWhen(when(q.time, true), ago(q.time)) }}</time>
+        · {{ t().quakes.depth }} {{ km(q.depth) }}
+        @if (depthOf(q); as d) {
+          ({{ t().quakes.depthClasses[d] }})
+        }
+      </p>
+      <div class="latest__actions">
+        <button type="button" class="button button--secondary" (click)="showOnMap(q)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+          </svg>
+          {{ t().quakes.latestShow }}
+        </button>
+      </div>
+    } @else if (!latestLoaded()) {
+      <h2 id="overview-title" class="overview__headline">{{ t().quakes.loading }}</h2>
+    } @else if (latestFailed()) {
+      <h2 id="overview-title" class="overview__headline">{{ t().quakes.latestUnavailable }}</h2>
+    } @else {
+      <h2 id="overview-title" class="overview__headline">{{ t().quakes.latestNone }}</h2>
+    }
+
+    @if (quakes().length || !loading()) {
+      <p class="overview__summary">
+        {{ summary() }}.
+        @if (strongest(); as s) {
+          {{ t().quakes.strongest }}
+          <button type="button" class="link-button" (click)="select(s.id)">M{{ magnitude(s.mag) }}, {{ place(s) }}</button>
+          ({{ when(s.time) }}).
+        }
+      </p>
+    }
+  </section>
+
+  <div class="layout">
+    <section class="card map-card" id="quake-map" aria-labelledby="map-title">
+      <h2 id="map-title" class="card__title">{{ t().quakes.mapTitle }}</h2>
+      <div class="map-frame">
+        @defer (on viewport) {
+          <app-quake-map [quakes]="visible()" [latest]="latest()" [selectedId]="selectedId()" (quakeSelected)="select($event)" />
+        } @placeholder {
+          <div class="map-placeholder"><p>{{ t().mapLoading }}</p></div>
+        }
+      </div>
+      <div class="card__footer">
+        <ul class="key" role="list" [attr.aria-label]="t().quakes.keyLabel">
+          @for (d of depthClasses; track d) {
+            <li class="key__item">
+              <span class="key__dot" [attr.data-depth]="d" aria-hidden="true"></span>
+              {{ t().quakes.depthClasses[d] }} <span class="key__range">{{ t().quakes.depthRanges[d] }}</span>
+            </li>
+          }
+          <li class="key__item">
+            <span class="key__dot key__dot--significant" aria-hidden="true"></span>
+            {{ t().quakes.keySignificant }}
+          </li>
+          <li class="key__item">
+            <svg class="key__target" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" />
+              <circle cx="20" cy="20" r="9" />
+              <path d="M20 0v8M20 32v8M0 20h8M32 20h8" />
+            </svg>
+            {{ t().quakes.keyLatest }}
+          </li>
+        </ul>
+        <p class="hint">{{ t().quakes.mapHint }}</p>
+      </div>
+    </section>
+
+    <section class="card detail" #detailPanel aria-labelledby="detail-title">
+      @if (selected(); as q) {
+        @let depth = depthOf(q);
+        <header class="detail__head">
+          <p class="label">{{ q.id === latest()?.id ? t().quakes.keyLatest : t().quakes.detailKicker }}</p>
+          <h2 id="detail-title" class="quake-detail__title">{{ place(q) }}</h2>
+          <p class="quake-detail__time">
+            <time [attr.datetime]="iso(q.time)">{{ when(q.time, true) }}</time> · {{ ago(q.time) }}
+          </p>
+        </header>
+
+        <div class="magnitude" [class.is-significant]="significant(q)">
+          <p class="magnitude__value">
+            <span class="magnitude__label">{{ t().quakes.magnitude }}</span>
+            <span class="magnitude__number">{{ magnitude(q.mag) }}</span>
+          </p>
+          <p class="magnitude__side">
+            @if (q.magType) {
+              <span>{{ t().quakes.magnitudeType(q.magType) }}</span>
+            }
+            @if (significant(q)) {
+              <span class="magnitude__significant">{{ t().quakes.significantNote }}</span>
+            }
+          </p>
+        </div>
+
+        <dl class="metrics">
+          <div class="metric">
+            <dt>{{ t().quakes.depth }}</dt>
+            <dd>
+              <span class="metric__value">{{ km(q.depth) }}</span>
+              @if (depth) {
+                <span class="depth-tag"><span class="key__dot" [attr.data-depth]="depth" aria-hidden="true"></span>{{ t().quakes.depthClasses[depth] }}</span>
+              }
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>{{ t().quakes.time }}</dt>
+            <dd>
+              <span class="metric__value metric__value--sm">{{ whenUtc(q.time) }}</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>{{ t().quakes.epicentre }}</dt>
+            <dd>
+              <span class="metric__value metric__value--sm">{{ coordinates(q) }}</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>{{ t().quakes.felt }}</dt>
+            <dd>
+              @if (q.felt) {
+                <span class="metric__value">{{ count(q.felt) }}</span>
+                <span>{{ t().quakes.feltCount(q.felt) }}</span>
+              } @else {
+                <span class="metric__value metric__value--sm">{{ t().quakes.feltNone }}</span>
+              }
+            </dd>
+          </div>
+          <div class="metric metric--wide">
+            <dt>{{ t().quakes.pager }}</dt>
+            <dd>
+              @if (q.alert; as alert) {
+                <span class="pager" [attr.data-alert]="alert">
+                  <span class="pager__swatch" aria-hidden="true"></span>{{ t().quakes.pagerLevels[alert] }}
+                </span>
+              } @else {
+                <span class="metric__value metric__value--sm">{{ t().quakes.pagerNone }}</span>
+              }
+            </dd>
+          </div>
+        </dl>
+
+        @if (q.tsunami) {
+          <div class="alert" data-tone="info">
+            <svg class="icon alert__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5" />
+              <path d="M12 8h.01" />
+            </svg>
+            <div class="alert__content">
+              <p class="alert__title">{{ t().quakes.tsunamiTitle }}</p>
+              <p class="alert__body">{{ t().quakes.tsunamiNote }}</p>
+            </div>
+          </div>
+        }
+
+        <div class="quake-detail__links">
+          @if (q.url) {
+            <a [href]="q.url" rel="noopener noreferrer" target="_blank">{{ t().quakes.usgsLink }}</a>
+          }
+          <p class="quake-detail__note">{{ t().quakes.placeNote }}</p>
+        </div>
+      } @else {
+        <h2 id="detail-title" class="visually-hidden">{{ t().quakes.detailKicker }}</h2>
+        <p class="quake-detail__empty">{{ t().quakes.selectPrompt }}</p>
+      }
+    </section>
+
+    <section class="card list-card" aria-labelledby="quakes-heading">
+      <div class="list-card__head">
+        <div class="list-card__title">
+          <h2 id="quakes-heading" class="heading-section">{{ t().quakes.listHeading }}</h2>
+          @if (quakes().length) {
+            <p class="list-card__summary">{{ t().quakes.listSummary(sorted().length, sortOrder()) }}</p>
+          }
+        </div>
+        <div class="filters">
+          <div class="field">
+            <label for="quake-period">{{ t().quakes.period }}</label>
+            <select id="quake-period" (change)="setPeriod($event)">
+              @for (p of periods; track p) {
+                <option [value]="p" [selected]="period() === p">{{ t().quakes.periods[p] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="quake-magnitude">{{ t().quakes.minMagnitude }}</label>
+            <select id="quake-magnitude" (change)="setMinMagnitude($event)">
+              @for (m of magnitudeOptions(); track m) {
+                <option [value]="m" [selected]="(minMagnitude() ?? baseMagnitude()) === m">{{ t().quakes.magnitudeAtLeast(magnitude(m)) }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="quake-sort">{{ t().sort }}</label>
+            <select id="quake-sort" (change)="setSort($event)">
+              <option value="newest" [selected]="sortOrder() === 'newest'">{{ t().quakes.sortNewest }}</option>
+              <option value="strongest" [selected]="sortOrder() === 'strongest'">{{ t().quakes.sortStrongest }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      @if (quakes().length || !loading()) {
+        <ul class="quake-list" role="list" aria-labelledby="quakes-heading" [attr.aria-busy]="loading()">
+          @for (q of sorted(); track q.id) {
+            @let depth = depthOf(q);
+            <li>
+              <button type="button" class="quake-row" [attr.aria-current]="q.id === selectedId() ? 'true' : null" (click)="select(q.id)">
+                <span class="quake-row__mag" [class.is-significant]="significant(q)">
+                  <span class="visually-hidden">{{ t().quakes.magnitude }} </span>{{ magnitude(q.mag) }}
+                </span>
+                <span class="quake-row__text">
+                  <span class="quake-row__place">{{ place(q) }}</span>
+                  <span class="quake-row__meta">
+                    {{ when(q.time) }} ·
+                    <span class="key__dot key__dot--sm" [attr.data-depth]="depth ?? 'unknown'" aria-hidden="true"></span>
+                    {{ km(q.depth) }}
+                    @if (depth) {
+                      <span class="visually-hidden">({{ t().quakes.depthClasses[depth] }})</span>
+                    }
+                  </span>
+                </span>
+              </button>
+            </li>
+          } @empty {
+            <li class="quake-list__empty">{{ t().quakes.noneMatch }}</li>
+          }
+        </ul>
+      } @else {
+        <div class="skeleton-list" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="skeleton skeleton--row"></div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="about" aria-labelledby="about-heading">
+    <div class="about__text">
+      <h2 id="about-heading" class="heading-section">{{ t().quakes.aboutHeading }}</h2>
+      <p>{{ t().quakes.aboutSource }}</p>
+      <p>{{ t().quakes.aboutSignificant }}</p>
+    </div>
+    <div class="about__sources">
+      <h3 class="about__sources-title">{{ t().quakes.agenciesHeading }}</h3>
+      <ul class="sources">
+        <li><a href="https://www.bmkg.go.id/">{{ t().quakes.agencies.id }}</a></li>
+        <li><a href="https://earthquake.phivolcs.dost.gov.ph/">{{ t().quakes.agencies.ph }}</a></li>
+        <li><a href="https://www.met.gov.my/">{{ t().quakes.agencies.my }}</a></li>
+        <li><a href="https://earthquake.tmd.go.th/">{{ t().quakes.agencies.th }}</a></li>
+        <li><a href="https://earthquake.usgs.gov/earthquakes/map/">{{ t().quakes.agencies.usgsMap }}</a></li>
+        <li><a href="https://earthquake.usgs.gov/data/pager/">{{ t().quakes.agencies.pager }}</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p>{{ t().quakes.footerData }}</p>
+    <p>{{ t().quakes.footerDisclaimer }}</p>
+  </div>
+</footer>
+
+<div class="announcer visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>

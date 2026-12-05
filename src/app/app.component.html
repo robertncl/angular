@@ -1,1 +1,14 @@
-<app-haze-dashboard />
+<!-- The air-quality dashboard is the landing page and ships in the main
+     bundle; the earthquake page is its own chunk, fetched on first visit. -->
+@switch (nav.page()) {
+  @case ('quakes') {
+    @defer (on immediate) {
+      <app-quake-page />
+    } @placeholder {
+      <div class="page-loading" aria-busy="true"></div>
+    }
+  }
+  @default {
+    <app-haze-dashboard />
+  }
+}

@@ -19,36 +19,20 @@ import { CityReading } from './air-quality.service';
 import { aqiCategory, formatAqi } from './aqi';
 import { placeLabel } from './cities';
 import { I18n } from '../i18n/i18n';
-
-/**
- * OpenStreetMap's standard tiles: no key, but the usage policy applies —
- * visible attribution, a Referer from web pages (so keep Referrer-Policy at
- * strict-origin-when-cross-origin or looser) and no bulk downloading.
- * https://operations.osmfoundation.org/policies/tiles/
- * For heavy traffic, switch this URL to a hosted provider and update img-src
- * in the CSP (src/index.html and security-headers.conf).
- */
-export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-/** The licence line itself; the lead-in word ("Base map") is translated. */
-const OSM_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+import { RegionMap, createRegionMap, revealOnMap } from '../shared/region-map';
 
 /** Roughly Myanmar to Timor-Leste, Sumatra to the Philippines. */
 const REGION_BOUNDS: L.LatLngBoundsExpression = [
   [-9.5, 95],
   [23, 127]
 ];
-const MAX_BOUNDS: L.LatLngBoundsExpression = [
-  [-25, 75],
-  [38, 150]
-];
-const FIT_PADDING: L.PointExpression = [12, 12];
 /** Below this zoom, 39 numbered pills overlap; draw colour dots instead. */
 const PILL_ZOOM = 6;
 
 @Component({
   selector: 'app-haze-map',
-  template: `<div #mapEl class="haze-map" role="group" [attr.aria-label]="t().mapLabel"></div>`,
-  styleUrl: './haze-map.component.css',
+  template: `<div #mapEl class="region-map haze-map" role="group" [attr.aria-label]="t().mapLabel"></div>`,
+  styleUrls: ['../shared/region-map.css', './haze-map.component.css'],
   // Leaflet builds marker and tooltip DOM itself, outside Angular's template,
   // so emulated encapsulation can't reach it. Rules are scoped under the
   // component's own classes instead.
@@ -66,9 +50,8 @@ export class HazeMapComponent {
   private readonly ready = signal(false);
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  private attribution = '';
 
-  private map?: L.Map;
+  private region?: RegionMap;
   private markerLayer?: L.LayerGroup;
   private readonly markers = new Map<string, { marker: L.Marker; el: HTMLElement }>();
 
@@ -93,67 +76,21 @@ export class HazeMapComponent {
     });
 
     effect(() => {
-      const credit = `${this.t().mapAttribution}: ${OSM_CREDIT}`;
-      if (!this.ready() || !this.map) return;
-      // Static strings only (messages and the constant above), never API data.
-      this.map.attributionControl.removeAttribution(this.attribution).addAttribution(credit);
-      this.attribution = credit;
+      const lead = this.t().mapAttribution;
+      if (this.ready()) this.region?.setCreditLead(lead);
     });
   }
 
   private initMap(): void {
     const container = this.mapEl().nativeElement;
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const map = L.map(container, {
-      zoomControl: true,
-      attributionControl: true,
-      // Fractional zoom lets the whole region fit any screen width exactly;
-      // the +/- buttons still step one level at a time.
-      zoomSnap: 0.25,
-      zoomDelta: 1,
-      // Don't hijack page scrolling; zoom with the buttons, keyboard or a pinch.
-      scrollWheelZoom: false,
-      minZoom: 3,
-      maxZoom: 11,
-      maxBounds: MAX_BOUNDS,
-      maxBoundsViscosity: 0.8,
-      zoomAnimation: !reduceMotion,
-      fadeAnimation: !reduceMotion,
-      markerZoomAnimation: !reduceMotion
-    });
-    map.attributionControl.setPrefix(false);
-    L.tileLayer(TILE_URL, { maxZoom: 19 }).addTo(map);
+    this.region = createRegionMap(container, REGION_BOUNDS, this.destroyRef);
+    const map = this.region.map;
     this.markerLayer = L.layerGroup().addTo(map);
 
     const syncMarkerSize = () => container.classList.toggle('is-compact', map.getZoom() < PILL_ZOOM);
     map.on('zoomend', syncMarkerSize);
-    map.fitBounds(REGION_BOUNDS, { padding: FIT_PADDING });
     syncMarkerSize();
 
-    // Keep the whole region in view when the width changes (rotation, a
-    // resized window), until the user pans or zooms for themselves. Height-only
-    // changes just resize: refitting on them would re-zoom the map whenever a
-    // mobile address bar slides away mid-scroll.
-    let userMoved = false;
-    let fittedWidth = container.clientWidth;
-    const markUserMoved = () => (userMoved = true);
-    for (const type of ['pointerdown', 'wheel', 'keydown'] as const) container.addEventListener(type, markUserMoved, { passive: true });
-    const resize = new ResizeObserver(() => {
-      map.invalidateSize();
-      const width = container.clientWidth;
-      if (!userMoved && width !== fittedWidth) {
-        fittedWidth = width;
-        map.fitBounds(REGION_BOUNDS, { padding: FIT_PADDING, animate: false });
-      }
-    });
-    resize.observe(container);
-
-    this.destroyRef.onDestroy(() => {
-      resize.disconnect();
-      map.remove();
-    });
-
-    this.map = map;
     this.ready.set(true);
   }
 
@@ -188,7 +125,7 @@ export class HazeMapComponent {
         keyboard: false,
         riseOnHover: true
       })
-        .bindTooltip(tip, { direction: 'top', offset: [0, -12], className: 'haze-tooltip' })
+        .bindTooltip(tip, { direction: 'top', offset: [0, -12], className: 'map-tooltip' })
         .on('click', () => this.citySelected.emit(r.city.id));
 
       marker.addTo(this.markerLayer!);
@@ -203,9 +140,6 @@ export class HazeMapComponent {
       marker.setZIndexOffset(selected ? 1000 : 0);
     }
     const target = id ? this.markers.get(id) : undefined;
-    if (pan && target && this.map) {
-      const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.map.panInside(target.marker.getLatLng(), { padding: [48, 48], animate });
-    }
+    if (pan && target && this.region) revealOnMap(this.region.map, target.marker.getLatLng());
   }
 }

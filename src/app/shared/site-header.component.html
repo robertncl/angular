@@ -1,0 +1,37 @@
+<a class="skip-link visually-hidden" href="#content" (click)="skipToContent($event)">{{ t().skipToContent }}</a>
+
+<header class="topbar__inner">
+  <div class="brand">
+    <span class="wordmark"><span class="wordmark__mark" aria-hidden="true">A</span>ACME</span>
+    <span class="brand__divider" aria-hidden="true"></span>
+    <div class="brand__title">
+      <h1 class="brand__name">{{ t().appName }}</h1>
+      <p class="brand__tag">{{ tagline() }}</p>
+    </div>
+  </div>
+
+  <nav class="sections" [attr.aria-label]="t().nav.label">
+    <ul role="list">
+      @for (page of pages; track page) {
+        <li>
+          <a [href]="nav.href(page)" [attr.aria-current]="nav.page() === page ? 'page' : null" (click)="go($event, page)">{{
+            t().nav[page]
+          }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="topbar__actions">
+    <ng-content select="[status]" />
+    <div class="field language">
+      <label for="language" class="visually-hidden">{{ t().language }}</label>
+      <select id="language" (change)="setLanguage($event)">
+        @for (l of languages; track l.code) {
+          <option [value]="l.code" [attr.lang]="l.htmlLang" [selected]="lang() === l.code">{{ l.nativeName }}</option>
+        }
+      </select>
+    </div>
+    <ng-content />
+  </div>
+</header>

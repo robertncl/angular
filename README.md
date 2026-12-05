@@ -6,6 +6,11 @@ Tracks haze across Southeast Asia: modelled US AQI, PM2.5 and haze thickness for
 hourly chart (2 days back, 4 ahead), a daily outlook and health advice. The same Angular build ships as a website
 (nginx in Docker) and as an Android app (Capacitor).
 
+A second page, **Earthquakes** (`/earthquakes`), maps the region's earthquake history from the USGS catalogue: the
+latest significant quake is marked with a target on its epicentre and leads the page, and every event in the chosen
+period is a circle sized by magnitude and coloured by depth, with details (PAGER impact estimate, ocean-region flag,
+felt reports) and links to the national agencies.
+
 Cities are weighted toward the region's recurring burning areas: Riau, Jambi and South Sumatra and Kalimantan
 (roughly July–October), and northern Thailand, Laos and Myanmar (roughly February–April).
 
@@ -15,7 +20,8 @@ Cities are weighted toward the region's recurring burning areas: Riau, Jambi and
 | --- | --- | --- |
 | Air quality | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS global model, ~45 km grid) | Free, no key, CORS-enabled, so the browser calls it directly. Free tier is for non-commercial use; attribution (CC BY 4.0) is in the page footer. |
 | Wind | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Optional: if it fails, the page still loads without wind. |
-| Map tiles | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). For heavy traffic, switch `TILE_URL` in `haze-map.component.ts` to a hosted provider and update the CSP. |
+| Earthquakes | [USGS ComCat via the FDSN event service](https://earthquake.usgs.gov/fdsnws/event/1/) | Public domain, no key, CORS-enabled. Region: 12°S–25°N, 90–141°E. Each period keeps to a few hundred events: M4.5+ for 30 days, M5+ for a year, M6+ for 10 years, M7+ since 1900. "Significant" is USGS's own `sig` ≥ 600. |
+| Map tiles | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). For heavy traffic, switch `TILE_URL` in `shared/region-map.ts` to a hosted provider and update the CSP. |
 
 These are **model estimates**, not station readings. The US AQI uses 24-hour averages for particulates, so it lags the
 hourly PM2.5 figure. National indices (Singapore PSI, Malaysia API, Indonesia ISPU, Thailand AQI) are calculated
@@ -25,6 +31,10 @@ Open-Meteo's current values step on the UTC hour, so the page fetches 1–3 minu
 open tabs don't all call at once), catches up as soon as a hidden tab or backgrounded app is visible again, backs off
 on errors (1, 2, 4 … 15 minutes) and retries at once when the browser comes back online. A selected city is kept in
 the URL (`/?city=pekanbaru`) and remembered in `localStorage`.
+
+The earthquake page refreshes every 5 minutes while visible (USGS caches responses for a minute), and keeps its
+period and selected event in the URL (`/earthquakes?period=decade&event=us6000ucij`). The page is a record, not a
+warning service; it says so and points to BMKG, PHIVOLCS, MetMalaysia and TMD.
 
 ## Code map
 
@@ -36,12 +46,25 @@ src/app/haze/
   haze-dashboard.component   the page: overview, map, detail, city list
   haze-map.component         Leaflet map, lazy-loaded with @defer
   aqi-chart.component        SVG hourly chart, sized in real pixels
+src/app/quakes/
+  earthquake.service.ts      USGS calls; validates every feature, only keeps usgs.gov links
+  quake.ts                   depth classes, marker sizes, formatting, sorting
+  quake-page.component       the page: latest significant quake, map, detail, event list
+  quake-map.component        epicentre circles and the latest-significant target
+src/app/shared/
+  navigation.ts              two pages without @angular/router: the path picks the page
+  site-header.component      sticky top bar: brand, section nav, language picker
+  region-map.ts / .css       Leaflet setup and chrome shared by both maps
+  page.css                   page frame, map/detail/list layout, about, footer
 src/app/i18n/
   i18n.ts                    language detection, lazy loading, the t() signal
   messages/                  one file per language; en.ts defines the shape
 ```
 
 The app is zoneless (`provideZonelessChangeDetection`): signals drive change detection, and `zone.js` isn't installed.
+There's no router: `Navigation` maps the path to a page and uses `Location` for history, and the earthquake page is
+its own lazy chunk (`@defer`). nginx and the Capacitor WebView both serve `index.html` for unknown paths, so
+`/earthquakes` works on reload and as a shared link.
 
 ## Languages
 

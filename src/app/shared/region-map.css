@@ -1,0 +1,109 @@
+/* Leaflet's own stylesheet ships with the lazy map chunks rather than the
+   global CSS, so it never blocks the first render of a page that defers its
+   map. */
+@import 'leaflet/dist/leaflet.css';
+
+/* The chrome shared by every region map (see region-map.ts). The maps are
+   unencapsulated, because Leaflet builds its DOM outside Angular's
+   templates, so every rule is scoped under .region-map. */
+
+.region-map {
+  block-size: 100%;
+  min-block-size: 280px;
+}
+
+/* Compound selectors so these beat leaflet.css regardless of load order. */
+.region-map.leaflet-container {
+  background: var(--acme-color-surface);
+  font: inherit;
+  font-size: var(--acme-text-sm);
+}
+
+.region-map.leaflet-container a {
+  color: var(--acme-color-link);
+}
+
+/* --- Tiles ------------------------------------------------------------- */
+
+/* Greyscale base map, so the only colour on it is the data. Markers sit in
+   separate panes and keep their fills. */
+.region-map .leaflet-tile-pane {
+  filter: grayscale(1);
+}
+
+/* The map uses fractional zoom, so tiles are drawn scaled. leaflet.css hides
+   the resulting edge seams with mix-blend-mode: plus-lighter, but where the
+   scaled edges overlap that adds up to a bright hairline. Blend normally and
+   overlap each tile by a pixel instead; the 0.4% stretch is invisible. */
+.region-map .leaflet-tile-container img.leaflet-tile {
+  mix-blend-mode: normal;
+  inline-size: 257px !important;
+  block-size: 257px !important;
+}
+
+/* --- Leaflet chrome ---------------------------------------------------- */
+
+.region-map .map-tooltip {
+  padding: 8px 12px;
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface-raised);
+  box-shadow: var(--acme-shadow-md);
+  color: var(--acme-color-text);
+  font-size: var(--acme-text-sm);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-map .map-tooltip strong {
+  font-weight: 600;
+}
+
+.region-map .map-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--acme-color-border);
+}
+
+/* Zoom buttons as a secondary button pair. */
+.region-map .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--acme-color-border-control);
+  border-radius: var(--acme-radius-md);
+  box-shadow: var(--acme-shadow-sm);
+}
+
+.region-map .leaflet-bar a,
+.region-map .leaflet-bar a:hover {
+  border-radius: 0;
+  border-bottom-color: var(--acme-color-border);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text);
+  transition: background-color var(--acme-duration-base) var(--acme-ease-out);
+}
+
+.region-map .leaflet-bar a:hover {
+  background: var(--acme-color-surface);
+}
+
+.region-map .leaflet-bar a.leaflet-disabled {
+  background: var(--acme-color-surface);
+  color: var(--acme-color-text-subtle);
+}
+
+/* The base-map credit: a small white chip, bottom right. */
+.region-map .leaflet-control-attribution {
+  margin: 0 8px 8px 0;
+  padding: 2px 6px;
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+}
+
+@media (pointer: coarse) {
+  .region-map .leaflet-bar a {
+    inline-size: 44px;
+    block-size: 44px;
+    line-height: 44px;
+  }
+}

@@ -98,7 +98,7 @@ describe('HazeMapComponent', () => {
   }
 
   function leafletMap(): L.Map {
-    return (fixture.componentInstance as unknown as { map: L.Map }).map;
+    return (fixture.componentInstance as unknown as { region: { map: L.Map } }).region.map;
   }
 
   it('refits the region when the map narrows, but not when only its height changes', async () => {
@@ -135,7 +135,7 @@ describe('HazeMapComponent', () => {
     // Leaflet only builds tooltip DOM once the marker is hovered.
     markers()[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 
-    const tooltip = host.querySelector('.haze-tooltip');
+    const tooltip = host.querySelector('.map-tooltip');
     expect(tooltip?.textContent).toContain('<img src=x onerror=alert(1)>');
     expect(host.querySelector('img[src="x"]')).toBeNull();
   });

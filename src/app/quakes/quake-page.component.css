@@ -1,0 +1,355 @@
+/* Earthquake page; the page frame, layout and shared cards are in
+   shared/page.css. */
+
+/* The depth ramp, shared with the map (which inherits these): shallow
+   quakes, the most damaging at the surface, take the strongest colour. It is
+   data colour, not a control style; selection stays Blue. */
+:host {
+  --depth-shallow: var(--acme-red-500);
+  --depth-intermediate: var(--acme-amber-600);
+  --depth-deep: var(--acme-gray-700);
+}
+
+/* --- Headline ----------------------------------------------------------- */
+
+.latest__meta,
+.overview__summary {
+  color: var(--acme-color-text-muted);
+}
+
+.latest__meta {
+  font-variant-numeric: tabular-nums;
+}
+
+.latest__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-3);
+}
+
+.overview__summary {
+  max-inline-size: 80ch;
+  padding-block-start: var(--acme-space-3);
+  border-block-start: 1px solid var(--acme-color-border);
+}
+
+/* --- Map card ----------------------------------------------------------- */
+
+/* The quake region runs 48° east–west and 36° north–south. */
+.map-frame {
+  aspect-ratio: 4 / 3;
+}
+
+.card__footer {
+  display: grid;
+  gap: var(--acme-space-2);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-2) var(--acme-space-5);
+  list-style: none;
+  padding: 0;
+  color: var(--acme-color-text);
+}
+
+.key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-2);
+}
+
+.key__range {
+  color: var(--acme-color-text-subtle);
+}
+
+/* The same translucent fill and solid edge as the map's circles. */
+.key__dot {
+  flex: none;
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 1px solid var(--depth, var(--acme-color-border-strong));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--depth, var(--acme-color-surface)) 55%, transparent);
+}
+
+.key__dot--sm {
+  inline-size: 8px;
+  block-size: 8px;
+}
+
+[data-depth='shallow'] {
+  --depth: var(--depth-shallow);
+}
+
+[data-depth='intermediate'] {
+  --depth: var(--depth-intermediate);
+}
+
+[data-depth='deep'] {
+  --depth: var(--depth-deep);
+}
+
+.key__dot--significant {
+  border: 2px solid var(--acme-color-text);
+  background: transparent;
+}
+
+.key__target {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: var(--acme-color-text);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+
+/* --- Detail card -------------------------------------------------------- */
+
+.quake-detail__title {
+  font-size: var(--acme-text-2xl);
+  line-height: var(--acme-leading-tight);
+  letter-spacing: var(--acme-tracking-tight);
+}
+
+.quake-detail__time,
+.quake-detail__empty,
+.quake-detail__note {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+}
+
+.quake-detail__time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The magnitude block: a neutral panel; significant events get the ink edge
+   that rings them on the map. */
+.magnitude {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--acme-space-2) var(--acme-space-4);
+  padding: var(--acme-space-5);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-lg);
+  background: var(--acme-color-surface);
+}
+
+.magnitude.is-significant {
+  border: 2px solid var(--acme-color-text);
+}
+
+.magnitude__value {
+  display: grid;
+  gap: var(--acme-space-1);
+}
+
+.magnitude__label {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+}
+
+.magnitude__number {
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--acme-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.magnitude__side {
+  display: grid;
+  gap: var(--acme-space-1);
+  justify-items: end;
+  max-inline-size: 24ch;
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  text-align: end;
+}
+
+.magnitude__significant {
+  color: var(--acme-color-text);
+  font-weight: 600;
+}
+
+.metric__value--sm {
+  font-size: var(--acme-text-md);
+}
+
+.metric--wide {
+  grid-column: 1 / -1;
+}
+
+.depth-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-1);
+}
+
+/* PAGER's own colour names, as a swatch beside the words that carry them. */
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-2);
+  color: var(--acme-color-text);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+}
+
+.pager__swatch {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid var(--acme-color-border-strong);
+  border-radius: var(--acme-radius-sm);
+  background: var(--pager);
+}
+
+.pager[data-alert='green'] {
+  --pager: var(--acme-green-600);
+}
+
+.pager[data-alert='yellow'] {
+  --pager: var(--acme-amber-200);
+}
+
+.pager[data-alert='orange'] {
+  --pager: var(--acme-amber-600);
+}
+
+.pager[data-alert='red'] {
+  --pager: var(--acme-red-600);
+}
+
+.quake-detail__links {
+  display: grid;
+  gap: var(--acme-space-2);
+}
+
+/* --- List card ---------------------------------------------------------- */
+
+.quake-list,
+.skeleton-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--acme-space-2);
+  list-style: none;
+  padding: 0;
+}
+
+/* Hundreds of rows: let the browser skip laying out the ones off-screen. */
+.quake-list > li {
+  display: flex;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.quake-list[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.quake-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--acme-space-3);
+  inline-size: 100%;
+  min-block-size: 60px;
+  padding: var(--acme-space-2) var(--acme-space-3) var(--acme-space-2) var(--acme-space-2);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--acme-duration-base) var(--acme-ease-out),
+    border-color var(--acme-duration-base) var(--acme-ease-out),
+    box-shadow var(--acme-duration-base) var(--acme-ease-out);
+}
+
+.quake-row:hover {
+  border-color: var(--acme-color-border-control);
+  background: var(--acme-color-surface);
+}
+
+/* Selection is interaction, so it's Blue; the text stays ink. */
+.quake-row[aria-current='true'],
+.quake-row[aria-current='true']:hover {
+  border-color: var(--acme-color-selected);
+  background: var(--acme-color-selected-soft);
+  box-shadow: inset 0 0 0 1px var(--acme-color-selected);
+}
+
+.quake-row__mag {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 44px;
+  border: 1px solid var(--acme-color-border-strong);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface);
+  font-size: var(--acme-text-md);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Significant: the ink ring, as on the map. */
+.quake-row__mag.is-significant {
+  border: 2px solid var(--acme-color-text);
+}
+
+.quake-row__text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.quake-row__place,
+.quake-row__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quake-row__place {
+  font-weight: 500;
+  line-height: var(--acme-leading-snug);
+}
+
+.quake-row__meta {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.quake-list__empty {
+  grid-column: 1 / -1;
+  padding-block: var(--acme-space-3);
+  color: var(--acme-color-text-muted);
+}
+
+.skeleton--row {
+  block-size: 60px;
+}
+
+@media (forced-colors: active) {
+  .quake-row {
+    border-color: CanvasText;
+  }
+
+  .quake-row[aria-current='true'] {
+    outline: 2px solid Highlight;
+  }
+
+  .key__dot,
+  .pager__swatch {
+    forced-color-adjust: none;
+  }
+}
