@@ -1,29 +1,10 @@
-/* Leaflet's own stylesheet ships with this lazy chunk rather than the global
-   CSS, so it no longer blocks the first render of a page that defers the map. */
-@import 'leaflet/dist/leaflet.css';
-
 /* Unencapsulated (see the component): every rule is scoped under .haze-map,
-   a class only this component uses. */
+   a class only this component uses. The base map and Leaflet chrome come
+   from shared/region-map.css. */
 
 .haze-map-host {
   display: block;
   block-size: 100%;
-}
-
-.haze-map {
-  block-size: 100%;
-  min-block-size: 280px;
-}
-
-/* Compound selectors so these beat leaflet.css regardless of load order. */
-.haze-map.leaflet-container {
-  background: var(--acme-color-surface);
-  font: inherit;
-  font-size: var(--acme-text-sm);
-}
-
-.haze-map.leaflet-container a {
-  color: var(--acme-color-link);
 }
 
 /* --- Markers ----------------------------------------------------------- */
@@ -79,91 +60,6 @@
   block-size: 14px;
   padding: 0;
   font-size: 0;
-}
-
-/* --- Tiles ------------------------------------------------------------- */
-
-/* Greyscale base map, so the only colour on it is the AQI ramp. Markers sit
-   in a separate pane and keep their fills. */
-.haze-map .leaflet-tile-pane {
-  filter: grayscale(1);
-}
-
-/* The map uses fractional zoom, so tiles are drawn scaled. leaflet.css hides
-   the resulting edge seams with mix-blend-mode: plus-lighter, but where the
-   scaled edges overlap that adds up to a bright hairline. Blend normally and
-   overlap each tile by a pixel instead; the 0.4% stretch is invisible. */
-.haze-map .leaflet-tile-container img.leaflet-tile {
-  mix-blend-mode: normal;
-  inline-size: 257px !important;
-  block-size: 257px !important;
-}
-
-/* --- Leaflet chrome ---------------------------------------------------- */
-
-.haze-map .haze-tooltip {
-  padding: 8px 12px;
-  border: 1px solid var(--acme-color-border);
-  border-radius: var(--acme-radius-md);
-  background: var(--acme-color-surface-raised);
-  box-shadow: var(--acme-shadow-md);
-  color: var(--acme-color-text);
-  font-size: var(--acme-text-sm);
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-.haze-map .haze-tooltip strong {
-  font-weight: 600;
-}
-
-.haze-map .haze-tooltip.leaflet-tooltip-top::before {
-  border-top-color: var(--acme-color-border);
-}
-
-/* Zoom buttons as a secondary button pair. */
-.haze-map .leaflet-bar {
-  overflow: hidden;
-  border: 1px solid var(--acme-color-border-control);
-  border-radius: var(--acme-radius-md);
-  box-shadow: var(--acme-shadow-sm);
-}
-
-.haze-map .leaflet-bar a,
-.haze-map .leaflet-bar a:hover {
-  border-radius: 0;
-  border-bottom-color: var(--acme-color-border);
-  background: var(--acme-color-surface-raised);
-  color: var(--acme-color-text);
-  transition: background-color var(--acme-duration-base) var(--acme-ease-out);
-}
-
-.haze-map .leaflet-bar a:hover {
-  background: var(--acme-color-surface);
-}
-
-.haze-map .leaflet-bar a.leaflet-disabled {
-  background: var(--acme-color-surface);
-  color: var(--acme-color-text-subtle);
-}
-
-/* The base-map credit: a small white chip, bottom right. */
-.haze-map .leaflet-control-attribution {
-  margin: 0 8px 8px 0;
-  padding: 2px 6px;
-  border: 1px solid var(--acme-color-border);
-  border-radius: var(--acme-radius-sm);
-  background: var(--acme-color-surface-raised);
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-xs);
-}
-
-@media (pointer: coarse) {
-  .haze-map .leaflet-bar a {
-    inline-size: 44px;
-    block-size: 44px;
-    line-height: 44px;
-  }
 }
 
 @media (forced-colors: active) {

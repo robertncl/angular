@@ -8,6 +8,7 @@ export const zh: Messages = {
   cityPageTitle: (city, aqi, category) => `${city}：美国 AQI ${aqi}（${category}）· 烟霾观察`,
   skipToContent: '跳到主要内容',
   language: '语言',
+  nav: { label: '栏目', haze: '空气质量', quakes: '地震' },
   refresh: '刷新',
   dataFor: '数据时间',
   checked: time => `${time} 已更新`,
@@ -112,6 +113,96 @@ export const zh: Messages = {
   footerDataBefore: '空气质量和风数据来自 ',
   footerDataAfter: '（CC BY 4.0），使用哥白尼大气监测服务信息生成。地图数据 © OpenStreetMap 贡献者。',
   footerDisclaimer: '本网站并非官方通告。请遵循当地主管部门的指引。',
+
+  quakes: {
+    tagline: '东南亚地震',
+    pageTitle: '东南亚地震 · Haze Watch',
+    loading: '正在加载地震数据…',
+    updated: time => `更新于 ${time}`,
+    loadErrorTitle: '无法加载地震数据',
+    errors: {
+      offline: '无法连接美国地质调查局（USGS）地震服务。请检查网络连接后重试。',
+      rateLimited: 'USGS 地震服务正在限制请求。请几分钟后再试。',
+      api: detail => `USGS 地震服务返回错误：${detail}`,
+      unexpected: '加载地震数据时出错。'
+    },
+
+    latestKicker: '最近一次重大地震',
+    latestHeadline: (mag, place) => `${mag} 级地震，${place}`,
+    latestWhen: (when, ago) => `${when}（${ago}）`,
+    latestNone: '未找到本地区的重大地震',
+    latestUnavailable: '无法加载最近一次重大地震',
+    latestShow: '在地图上查看',
+    unknownPlace: '未命名地点',
+
+    summary: (n, mag, period) =>
+      `${{ month: '过去 30 天内', year: '过去一年内', decade: '过去 10 年内', century: '1900 年以来' }[period]}共有 ${n} 次 ${mag} 级及以上地震`,
+    strongest: '最强：',
+
+    mapTitle: '地图 · 按震级和深度显示震中',
+    mapLabel: '地震震中地图',
+    mapHint: '圆圈大小表示震级，颜色表示震源深度。选择一个圆圈或列表中的地震可查看详情。',
+    keyLabel: '图例',
+    depthClasses: { shallow: '浅源', intermediate: '中源', deep: '深源' },
+    depthRanges: { shallow: '70 公里以内', intermediate: '70–300 公里', deep: '300 公里及以上' },
+    keySignificant: '重大地震',
+    keyLatest: '最近一次重大地震',
+
+    detailKicker: '所选地震',
+    selectPrompt: '在地图或列表中选择一次地震以查看详情。',
+    magnitude: '震级',
+    magnitudeType: type => `震级类型：${type}`,
+    depth: '深度',
+    depthKm: km => `${km} 公里`,
+    time: '时间',
+    timeUtc: time => `${time}（UTC）`,
+    epicentre: '震中',
+    latLon: (lat, ns, lon, ew) => `${ns === 'N' ? '北纬' : '南纬'} ${lat}°，${ew === 'E' ? '东经' : '西经'} ${lon}°`,
+    significantNote: 'USGS 将其列为重大地震。',
+    pager: '影响评估（PAGER）',
+    pagerLevels: {
+      green: '绿色：预计几乎没有破坏',
+      yellow: '黄色：可能造成一定破坏和伤亡',
+      orange: '橙色：可能造成严重破坏和伤亡',
+      red: '红色：很可能造成大范围破坏和伤亡'
+    },
+    pagerNone: '未发布评估',
+    tsunamiTitle: '海域地震',
+    tsunamiNote: 'USGS 会标记发生在海域的较大地震。该标记并不表示发生了海啸——请以本国海啸预警中心的信息为准。',
+    felt: '有感报告',
+    feltCount: n => `${n} 人报告有震感`,
+    feltNone: '暂无',
+    usgsLink: '在 USGS 事件页面查看完整详情',
+    placeNote: '地点描述来自 USGS，为英文。',
+
+    listHeading: '地震',
+    period: '时间范围',
+    periods: { month: '过去 30 天', year: '过去一年', decade: '过去 10 年', century: '1900 年以来' },
+    minMagnitude: '震级',
+    magnitudeAtLeast: mag => `${mag} 级及以上`,
+    sortNewest: '最新优先',
+    sortStrongest: '最强优先',
+    listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新优先' : '最强优先'}`,
+    noneMatch: '没有符合筛选条件的地震。',
+    showing: (mag, place) => `正在显示 ${mag} 级地震，${place}。`,
+
+    aboutHeading: '关于这些数据',
+    aboutSource:
+      '地震数据来自美国地质调查局（USGS）的 ComCat 目录，汇集了全球地震台网（包括本地区各国机构）的报告。最近的地震会随着数据增加而修订，因此震级和位置在最初几小时内可能会变化。页面打开时，列表每隔几分钟刷新一次。',
+    aboutSignificant:
+      '时间范围越短，收录的地震越小：过去 30 天为 4.5 级及以上，过去一年为 5 级，10 年为 6 级，1900 年以来为 7 级。“重大地震”采用 USGS 的标准，即根据震级、有感报告和预估影响为每次地震评分。',
+    agenciesHeading: '各国地震和海啸信息',
+    agencies: {
+      id: '印度尼西亚：BMKG 地震和海啸警报',
+      ph: '菲律宾：PHIVOLCS 地震信息',
+      my: '马来西亚：MetMalaysia 地震和海啸通报',
+      th: '泰国：TMD 地震观测司',
+      usgsMap: 'USGS：全球最新地震',
+      pager: 'USGS PAGER：影响评估'
+    },
+    footerData: '地震数据：美国地质调查局（公共领域）。地图数据 © OpenStreetMap 贡献者。',
+    footerDisclaimer: '本页不是预警服务。紧急情况下，请遵循本国机构和当地政府的指示。'
+  },
 
   categories: {
     good: { label: '良好', short: '良好', advice: '空气质量令人满意。可照常进行户外活动。' },

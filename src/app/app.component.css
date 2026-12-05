@@ -3,3 +3,9 @@
   width: 100%;
   height: 100%;
 }
+
+/* Holds the space while the earthquake page's chunk loads (usually a frame
+   or two), so the footer doesn't flash up under the top of the window. */
+.page-loading {
+  min-block-size: 100dvh;
+}

@@ -8,6 +8,7 @@ export const vi: Messages = {
   cityPageTitle: (city, aqi, category) => `${city}: AQI Mỹ ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Chuyển đến nội dung chính',
   language: 'Ngôn ngữ',
+  nav: { label: 'Mục', haze: 'Chất lượng không khí', quakes: 'Động đất' },
   refresh: 'Làm mới',
   dataFor: 'Dữ liệu lúc',
   checked: time => `kiểm tra lúc ${time}`,
@@ -115,6 +116,99 @@ export const vi: Messages = {
   footerDataAfter:
     ' (CC BY 4.0), tạo từ thông tin của Dịch vụ Giám sát Khí quyển Copernicus. Dữ liệu bản đồ © những người đóng góp OpenStreetMap.',
   footerDisclaimer: 'Đây không phải khuyến cáo chính thức. Hãy làm theo hướng dẫn của chính quyền địa phương.',
+
+  quakes: {
+    tagline: 'Động đất Đông Nam Á',
+    pageTitle: 'Động đất ở Đông Nam Á · Haze Watch',
+    loading: 'Đang tải dữ liệu động đất…',
+    updated: time => `Cập nhật ${time}`,
+    loadErrorTitle: 'Không tải được dữ liệu động đất',
+    errors: {
+      offline: 'Không kết nối được dịch vụ động đất của USGS. Hãy kiểm tra kết nối rồi thử lại.',
+      rateLimited: 'Dịch vụ động đất của USGS đang giới hạn yêu cầu. Hãy thử lại sau vài phút.',
+      api: detail => `Dịch vụ động đất của USGS báo lỗi: ${detail}`,
+      unexpected: 'Đã xảy ra lỗi khi tải dữ liệu động đất.'
+    },
+
+    latestKicker: 'Trận động đất đáng kể gần nhất',
+    latestHeadline: (mag, place) => `Độ lớn ${mag}, ${place}`,
+    latestWhen: (when, ago) => `${when} (${ago})`,
+    latestNone: 'Không tìm thấy trận động đất đáng kể nào trong khu vực',
+    latestUnavailable: 'Không tải được trận động đất đáng kể gần nhất',
+    latestShow: 'Xem trên bản đồ',
+    unknownPlace: 'Vị trí chưa có tên',
+
+    summary: (n, mag, period) =>
+      `${n} trận động đất có độ lớn từ ${mag} trở lên ${
+        { month: 'trong 30 ngày qua', year: 'trong một năm qua', decade: 'trong 10 năm qua', century: 'kể từ năm 1900' }[period]
+      }`,
+    strongest: 'Mạnh nhất:',
+
+    mapTitle: 'Bản đồ · Tâm chấn theo độ lớn và độ sâu',
+    mapLabel: 'Bản đồ tâm chấn động đất',
+    mapHint: 'Kích thước vòng tròn thể hiện độ lớn, màu sắc thể hiện độ sâu. Chọn một vòng tròn, hoặc một trận trong danh sách, để xem chi tiết.',
+    keyLabel: 'Chú giải bản đồ',
+    depthClasses: { shallow: 'Nông', intermediate: 'Trung bình', deep: 'Sâu' },
+    depthRanges: { shallow: 'dưới 70 km', intermediate: '70–300 km', deep: 'từ 300 km trở lên' },
+    keySignificant: 'Đáng kể',
+    keyLatest: 'Đáng kể gần nhất',
+
+    detailKicker: 'Trận động đất đã chọn',
+    selectPrompt: 'Chọn một trận động đất trên bản đồ hoặc trong danh sách để xem chi tiết.',
+    magnitude: 'Độ lớn',
+    magnitudeType: type => `Thang đo: ${type}`,
+    depth: 'Độ sâu',
+    depthKm: km => `${km} km`,
+    time: 'Thời gian',
+    timeUtc: time => `${time} UTC`,
+    epicentre: 'Tâm chấn',
+    latLon: (lat, ns, lon, ew) => `${lat}° ${ns === 'N' ? 'B' : 'N'}, ${lon}° ${ew === 'E' ? 'Đ' : 'T'}`,
+    significantNote: 'USGS xếp đây là trận động đất đáng kể.',
+    pager: 'Ước tính tác động (PAGER)',
+    pagerLevels: {
+      green: 'Xanh lá: dự kiến ít hoặc không có thiệt hại',
+      yellow: 'Vàng: có thể có một số thiệt hại và thương vong',
+      orange: 'Cam: nhiều khả năng có thiệt hại và thương vong đáng kể',
+      red: 'Đỏ: rất có thể có thiệt hại và thương vong trên diện rộng'
+    },
+    pagerNone: 'Chưa có ước tính',
+    tsunamiTitle: 'Động đất ở vùng biển',
+    tsunamiNote:
+      'USGS đánh dấu các trận động đất lớn xảy ra trên biển. Dấu này không có nghĩa là đã xảy ra sóng thần — hãy theo dõi trung tâm cảnh báo sóng thần quốc gia.',
+    felt: 'Báo cáo cảm nhận',
+    feltCount: n => `${n} người báo đã cảm nhận được`,
+    feltNone: 'Chưa có',
+    usgsLink: 'Xem đầy đủ trên trang sự kiện của USGS',
+    placeNote: 'Mô tả vị trí lấy từ USGS, bằng tiếng Anh.',
+
+    listHeading: 'Động đất',
+    period: 'Khoảng thời gian',
+    periods: { month: '30 ngày qua', year: 'Một năm qua', decade: '10 năm qua', century: 'Từ năm 1900' },
+    minMagnitude: 'Độ lớn',
+    magnitudeAtLeast: mag => `Từ ${mag} trở lên`,
+    sortNewest: 'Mới nhất trước',
+    sortStrongest: 'Mạnh nhất trước',
+    listSummary: (n, order) => `${n} trận động đất, ${order === 'newest' ? 'mới nhất trước' : 'mạnh nhất trước'}`,
+    noneMatch: 'Không có trận động đất nào khớp với bộ lọc này.',
+    showing: (mag, place) => `Đang hiển thị độ lớn ${mag}, ${place}.`,
+
+    aboutHeading: 'Về dữ liệu này',
+    aboutSource:
+      'Dữ liệu động đất lấy từ danh mục ComCat của Cục Khảo sát Địa chất Hoa Kỳ (USGS), tổng hợp báo cáo từ các mạng lưới địa chấn trên toàn thế giới, bao gồm các cơ quan quốc gia trong khu vực. Các trận gần đây được điều chỉnh khi có thêm dữ liệu, nên độ lớn và vị trí có thể thay đổi trong vài giờ đầu. Danh sách tự làm mới vài phút một lần khi trang đang mở.',
+    aboutSignificant:
+      'Khoảng thời gian càng ngắn thì càng bao gồm các trận nhỏ hơn: độ lớn từ 4,5 cho 30 ngày qua, 5 cho một năm qua, 6 cho 10 năm và 7 kể từ năm 1900. “Đáng kể” theo tiêu chí của USGS, chấm điểm mỗi trận dựa trên độ lớn, báo cáo cảm nhận và tác động ước tính.',
+    agenciesHeading: 'Thông tin động đất và sóng thần của các quốc gia',
+    agencies: {
+      id: 'Indonesia: cảnh báo động đất và sóng thần của BMKG',
+      ph: 'Philippines: thông tin động đất của PHIVOLCS',
+      my: 'Malaysia: thông tin động đất và sóng thần của MetMalaysia',
+      th: 'Thái Lan: Phòng Quan trắc Động đất TMD',
+      usgsMap: 'USGS: động đất mới nhất trên thế giới',
+      pager: 'USGS PAGER: ước tính tác động'
+    },
+    footerData: 'Dữ liệu động đất: Cục Khảo sát Địa chất Hoa Kỳ (phạm vi công cộng). Dữ liệu bản đồ © những người đóng góp OpenStreetMap.',
+    footerDisclaimer: 'Đây không phải dịch vụ cảnh báo. Trong tình huống khẩn cấp, hãy làm theo hướng dẫn của cơ quan quốc gia và chính quyền địa phương.'
+  },
 
   categories: {
     good: { label: 'Tốt', short: 'Tốt', advice: 'Chất lượng không khí tốt. Bạn có thể hoạt động ngoài trời như bình thường.' },

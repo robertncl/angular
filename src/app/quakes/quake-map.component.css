@@ -1,0 +1,134 @@
+/* Unencapsulated (see the component): every rule is scoped under .quake-map.
+   The base map and Leaflet chrome come from shared/region-map.css; the depth
+   colours (--depth-*) are set by the page. */
+
+.quake-map-host {
+  display: block;
+  block-size: 100%;
+}
+
+/* --- Epicentres --------------------------------------------------------- */
+
+/* Translucent fills so overlapping aftershock clusters read as density;
+   a solid edge in the same hue keeps each circle countable. Overrides
+   Leaflet's presentation attributes. */
+.quake-map .quake-dot {
+  fill: var(--depth, var(--acme-gray-400));
+  fill-opacity: 0.45;
+  stroke: var(--depth, var(--acme-gray-400));
+  stroke-opacity: 0.9;
+  stroke-width: 1px;
+  cursor: pointer;
+  transition: fill-opacity var(--acme-duration-base) var(--acme-ease-out);
+}
+
+.quake-map .quake-dot:hover {
+  fill-opacity: 0.75;
+}
+
+.quake-map .quake-dot--shallow {
+  --depth: var(--depth-shallow);
+}
+
+.quake-map .quake-dot--intermediate {
+  --depth: var(--depth-intermediate);
+}
+
+.quake-map .quake-dot--deep {
+  --depth: var(--depth-deep);
+}
+
+/* Significant events: an ink ring, as in the key. */
+.quake-map .quake-dot.is-significant {
+  stroke: var(--acme-color-text);
+  stroke-opacity: 1;
+  stroke-width: 2px;
+}
+
+/* Selection is interaction: the Blue ring, as on the selected list row. */
+.quake-map .quake-dot.is-selected {
+  fill-opacity: 0.85;
+  stroke: var(--acme-color-selected);
+  stroke-opacity: 1;
+  stroke-width: 3px;
+}
+
+/* --- Latest significant: a target on the epicentre ------------------------ */
+
+.quake-map .quake-latest-anchor {
+  background: none;
+  border: 0;
+}
+
+.quake-map .quake-latest {
+  position: absolute;
+  translate: -20px -20px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.quake-map .quake-latest__target {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--acme-color-text);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  /* A white halo keeps the mark legible over dense clusters and coastlines. */
+  filter: drop-shadow(0 0 1.5px var(--acme-color-canvas)) drop-shadow(0 0 1.5px var(--acme-color-canvas));
+}
+
+.quake-map .quake-latest__centre {
+  fill: var(--acme-color-text);
+  stroke: none;
+}
+
+.quake-map .quake-latest__label {
+  padding: 1px 6px;
+  border: 1px solid var(--acme-color-text);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-text);
+  box-shadow: var(--acme-shadow-sm);
+  color: var(--acme-color-canvas);
+  font-size: var(--acme-text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.quake-map .quake-latest.is-selected .quake-latest__target {
+  stroke: var(--acme-color-selected);
+}
+
+.quake-map .quake-latest.is-selected .quake-latest__centre {
+  fill: var(--acme-color-selected);
+}
+
+.quake-map .quake-latest.is-selected .quake-latest__label {
+  border-color: var(--acme-color-selected);
+  background: var(--acme-color-selected);
+}
+
+@media (forced-colors: active) {
+  .quake-map .quake-dot {
+    stroke: CanvasText;
+  }
+
+  .quake-map .quake-dot.is-selected,
+  .quake-map .quake-latest.is-selected .quake-latest__target {
+    stroke: Highlight;
+  }
+
+  .quake-map .quake-latest__target {
+    stroke: CanvasText;
+  }
+
+  .quake-map .quake-latest__label {
+    border-color: CanvasText;
+  }
+}

@@ -11,6 +11,7 @@ export const en = {
   cityPageTitle: (city: string, aqi: string, category: string) => `${city}: US AQI ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Skip to main content',
   language: 'Language',
+  nav: { label: 'Sections', haze: 'Air quality', quakes: 'Earthquakes' },
   refresh: 'Refresh',
   dataFor: 'Data for',
   checked: (time: string) => `checked ${time}`,
@@ -120,6 +121,100 @@ export const en = {
   footerDataAfter:
     ' (CC BY 4.0), generated using Copernicus Atmosphere Monitoring Service information. Map data © OpenStreetMap contributors.',
   footerDisclaimer: 'Not an official advisory. Follow the guidance of your local authorities.',
+
+  quakes: {
+    tagline: 'Southeast Asia earthquakes',
+    pageTitle: 'Earthquakes in Southeast Asia · Haze Watch',
+    loading: 'Loading earthquakes…',
+    updated: (time: string) => `Updated ${time}`,
+    loadErrorTitle: 'Couldn’t load earthquake data',
+    errors: {
+      offline: 'Could not reach the USGS earthquake service. Check your connection and try again.',
+      rateLimited: 'The USGS earthquake service is limiting requests. Try again in a few minutes.',
+      api: (detail: string) => `The USGS earthquake service returned an error: ${detail}`,
+      unexpected: 'Something went wrong while loading earthquake data.'
+    },
+
+    latestKicker: 'Latest significant earthquake',
+    latestHeadline: (mag: string, place: string) => `Magnitude ${mag}, ${place}`,
+    latestWhen: (when: string, ago: string) => `${when} (${ago})`,
+    latestNone: 'No significant earthquakes found for the region',
+    latestUnavailable: 'Couldn’t load the latest significant earthquake',
+    latestShow: 'Show on map',
+    unknownPlace: 'Location not named',
+
+    summary: (n: number, mag: string, period: 'month' | 'year' | 'decade' | 'century') =>
+      `${n} ${n === 1 ? 'earthquake' : 'earthquakes'} of magnitude ${mag} or more ${
+        { month: 'in the past 30 days', year: 'in the past year', decade: 'in the past 10 years', century: 'since 1900' }[period]
+      }`,
+    strongest: 'Strongest:',
+
+    mapTitle: 'Map · Epicentres by magnitude and depth',
+    mapLabel: 'Map of earthquake epicentres',
+    mapHint: 'Circles are sized by magnitude and coloured by depth. Select one, or an earthquake in the list, for details.',
+    keyLabel: 'Map key',
+    depthClasses: { shallow: 'Shallow', intermediate: 'Intermediate', deep: 'Deep' },
+    depthRanges: { shallow: 'under 70 km', intermediate: '70–300 km', deep: '300 km or more' },
+    keySignificant: 'Significant',
+    keyLatest: 'Latest significant',
+
+    detailKicker: 'Selected earthquake',
+    selectPrompt: 'Select an earthquake on the map or in the list for details.',
+    magnitude: 'Magnitude',
+    magnitudeType: (type: string) => `Scale: ${type}`,
+    depth: 'Depth',
+    depthKm: (km: string) => `${km} km`,
+    time: 'Time',
+    timeUtc: (time: string) => `${time} UTC`,
+    epicentre: 'Epicentre',
+    latLon: (lat: string, ns: 'N' | 'S', lon: string, ew: 'E' | 'W') => `${lat}° ${ns}, ${lon}° ${ew}`,
+    significantNote: 'USGS rates this a significant event.',
+    pager: 'Impact estimate (PAGER)',
+    pagerLevels: {
+      green: 'Green: little or no damage expected',
+      yellow: 'Yellow: some damage and casualties possible',
+      orange: 'Orange: significant damage and casualties likely',
+      red: 'Red: extensive damage and casualties probable'
+    },
+    pagerNone: 'No estimate issued',
+    tsunamiTitle: 'Ocean-region event',
+    tsunamiNote:
+      'USGS flags large earthquakes at sea. The flag doesn’t mean a tsunami occurred — your national tsunami warning centre is the authority.',
+    felt: 'Felt reports',
+    feltCount: (n: number) => `${n} ${n === 1 ? 'person' : 'people'} reported feeling it`,
+    feltNone: 'None yet',
+    usgsLink: 'Full details on the USGS event page',
+    placeNote: 'Place descriptions come from USGS, in English.',
+
+    listHeading: 'Earthquakes',
+    period: 'Period',
+    periods: { month: 'Past 30 days', year: 'Past year', decade: 'Past 10 years', century: 'Since 1900' },
+    minMagnitude: 'Magnitude',
+    magnitudeAtLeast: (mag: string) => `${mag} or more`,
+    sortNewest: 'Newest first',
+    sortStrongest: 'Strongest first',
+    listSummary: (n: number, order: 'newest' | 'strongest') =>
+      `${n} ${n === 1 ? 'earthquake' : 'earthquakes'}, ${order === 'newest' ? 'newest first' : 'strongest first'}`,
+    noneMatch: 'No earthquakes match this filter.',
+    showing: (mag: string, place: string) => `Showing magnitude ${mag}, ${place}.`,
+
+    aboutHeading: 'About this data',
+    aboutSource:
+      'Earthquakes come from the U.S. Geological Survey’s ComCat catalogue, which merges reports from seismic networks worldwide, including the region’s national agencies. Recent events are revised as more data arrives, so magnitudes and locations can change in the first hours. The list refreshes every few minutes while the page is open.',
+    aboutSignificant:
+      'Shorter periods include smaller earthquakes: magnitude 4.5 and up for the past 30 days, 5 for the past year, 6 for 10 years and 7 since 1900. “Significant” follows USGS, which scores each event on magnitude, felt reports and estimated impact.',
+    agenciesHeading: 'National earthquake and tsunami information',
+    agencies: {
+      id: 'Indonesia: BMKG earthquake and tsunami alerts',
+      ph: 'Philippines: PHIVOLCS earthquake information',
+      my: 'Malaysia: MetMalaysia earthquake and tsunami updates',
+      th: 'Thailand: TMD Earthquake Observation Division',
+      usgsMap: 'USGS: latest earthquakes worldwide',
+      pager: 'USGS PAGER: impact estimates'
+    },
+    footerData: 'Earthquake data: U.S. Geological Survey (public domain). Map data © OpenStreetMap contributors.',
+    footerDisclaimer: 'Not a warning service. In an emergency, follow your national agency and local authorities.'
+  },
 
   categories: {
     good: {

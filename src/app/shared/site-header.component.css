@@ -1,0 +1,148 @@
+/* The shared top bar. Pages project their status and actions into it. */
+
+/* Part of the page frame: full width, opaque canvas, a hairline below, zero
+   elevation. Capacitor draws edge-to-edge on Android 15+, so the bar sits
+   below the status-bar inset rather than under it. */
+:host {
+  display: block;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  padding-block-start: var(--safe-top);
+  border-block-end: 1px solid var(--acme-color-border);
+  background: var(--acme-color-canvas);
+}
+
+.topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acme-space-2) var(--acme-space-6);
+  min-block-size: 56px;
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-block: var(--acme-space-2);
+  padding-inline: calc(var(--safe-left) + var(--page-pad)) calc(var(--safe-right) + var(--page-pad));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  min-inline-size: 0;
+}
+
+/* The ACME wordmark: a Signal Red rounded square (radius 0.3 × its height)
+   with an upright white "A", then ACME in Inter 700 at 12% tracking. */
+.wordmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--acme-color-text);
+  font-size: var(--acme-text-sm);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wordmark__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  border-radius: calc(1.6em * 0.3);
+  background: var(--acme-color-mark);
+  color: var(--acme-color-on-primary);
+  letter-spacing: 0;
+}
+
+.brand__divider {
+  flex: none;
+  inline-size: 1px;
+  block-size: 28px;
+  background: var(--acme-color-border);
+}
+
+.brand__title {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.brand__name {
+  font-size: var(--acme-text-md);
+  line-height: 1.25;
+  letter-spacing: var(--acme-tracking-snug);
+}
+
+.brand__tag {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  line-height: var(--acme-leading-snug);
+}
+
+/* Section links, as tabs: the current page is the selection, so it takes
+   the Blue underline; the others are quiet text. */
+.sections ul {
+  display: flex;
+  gap: var(--acme-space-1);
+  list-style: none;
+  padding: 0;
+}
+
+.sections a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: var(--acme-space-3);
+  border-radius: var(--acme-radius-md);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--acme-duration-base) var(--acme-ease-out),
+    color var(--acme-duration-base) var(--acme-ease-out);
+}
+
+.sections a:hover {
+  background: var(--acme-color-surface);
+  color: var(--acme-color-text);
+}
+
+.sections a[aria-current='page'] {
+  color: var(--acme-color-text);
+  box-shadow: inset 0 -2px 0 var(--acme-color-selected);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+@media (pointer: coarse) {
+  .sections a {
+    min-block-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .sections a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+.topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acme-space-2) var(--acme-space-3);
+  margin-inline-start: auto;
+}
+
+/* The language picker sits beside the page's own actions, labelled for
+   screen readers only. Sized to the chosen language, so the actions fit one
+   row on a phone. */
+.language select {
+  min-inline-size: 0;
+  field-sizing: content;
+}

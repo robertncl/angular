@@ -8,6 +8,7 @@ export const fil: Messages = {
   cityPageTitle: (city, aqi, category) => `${city}: US AQI ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Lumaktaw sa pangunahing nilalaman',
   language: 'Wika',
+  nav: { label: 'Mga seksiyon', haze: 'Kalidad ng hangin', quakes: 'Lindol' },
   refresh: 'I-refresh',
   dataFor: 'Datos para sa',
   checked: time => `sinuri ${time}`,
@@ -115,6 +116,99 @@ export const fil: Messages = {
   footerDataAfter:
     ' (CC BY 4.0), ginawa gamit ang impormasyon ng Copernicus Atmosphere Monitoring Service. Datos ng mapa © mga contributor ng OpenStreetMap.',
   footerDisclaimer: 'Hindi ito opisyal na abiso. Sundin ang gabay ng inyong lokal na awtoridad.',
+
+  quakes: {
+    tagline: 'Mga lindol sa Timog-silangang Asya',
+    pageTitle: 'Mga lindol sa Timog-silangang Asya · Haze Watch',
+    loading: 'Nilo-load ang mga lindol…',
+    updated: time => `Na-update ${time}`,
+    loadErrorTitle: 'Hindi ma-load ang datos ng lindol',
+    errors: {
+      offline: 'Hindi maabot ang serbisyo ng lindol ng USGS. Tingnan ang iyong koneksyon at subukang muli.',
+      rateLimited: 'Nililimitahan ng serbisyo ng lindol ng USGS ang mga kahilingan. Subukang muli pagkalipas ng ilang minuto.',
+      api: detail => `Nagbalik ng error ang serbisyo ng lindol ng USGS: ${detail}`,
+      unexpected: 'May nangyaring mali habang nilo-load ang datos ng lindol.'
+    },
+
+    latestKicker: 'Pinakahuling makabuluhang lindol',
+    latestHeadline: (mag, place) => `Magnitude ${mag}, ${place}`,
+    latestWhen: (when, ago) => `${when} (${ago})`,
+    latestNone: 'Walang nakitang makabuluhang lindol sa rehiyon',
+    latestUnavailable: 'Hindi ma-load ang pinakahuling makabuluhang lindol',
+    latestShow: 'Ipakita sa mapa',
+    unknownPlace: 'Walang pangalan ang lokasyon',
+
+    summary: (n, mag, period) =>
+      `${n} lindol na magnitude ${mag} pataas ${
+        { month: 'sa nakaraang 30 araw', year: 'sa nakaraang taon', decade: 'sa nakaraang 10 taon', century: 'mula 1900' }[period]
+      }`,
+    strongest: 'Pinakamalakas:',
+
+    mapTitle: 'Mapa · Mga episentro ayon sa magnitude at lalim',
+    mapLabel: 'Mapa ng mga episentro ng lindol',
+    mapHint: 'Ang laki ng bilog ay ayon sa magnitude at ang kulay ay ayon sa lalim. Pumili ng isa, o ng lindol sa listahan, para sa mga detalye.',
+    keyLabel: 'Gabay sa mapa',
+    depthClasses: { shallow: 'Mababaw', intermediate: 'Katamtaman', deep: 'Malalim' },
+    depthRanges: { shallow: 'wala pang 70 km', intermediate: '70–300 km', deep: '300 km pataas' },
+    keySignificant: 'Makabuluhan',
+    keyLatest: 'Pinakahuling makabuluhan',
+
+    detailKicker: 'Napiling lindol',
+    selectPrompt: 'Pumili ng lindol sa mapa o sa listahan para sa mga detalye.',
+    magnitude: 'Magnitude',
+    magnitudeType: type => `Iskala: ${type}`,
+    depth: 'Lalim',
+    depthKm: km => `${km} km`,
+    time: 'Oras',
+    timeUtc: time => `${time} UTC`,
+    epicentre: 'Episentro',
+    latLon: (lat, ns, lon, ew) => `${lat}° ${ns}, ${lon}° ${ew}`,
+    significantNote: 'Itinuturing ito ng USGS na makabuluhang lindol.',
+    pager: 'Tantiya ng epekto (PAGER)',
+    pagerLevels: {
+      green: 'Berde: kaunti o walang pinsalang inaasahan',
+      yellow: 'Dilaw: posible ang ilang pinsala at nasawi',
+      orange: 'Kahel: malamang ang malaking pinsala at maraming nasawi',
+      red: 'Pula: malamang ang malawakang pinsala at napakaraming nasawi'
+    },
+    pagerNone: 'Walang inilabas na tantiya',
+    tsunamiTitle: 'Lindol sa karagatan',
+    tsunamiNote:
+      'Minamarkahan ng USGS ang malalakas na lindol sa dagat. Hindi ibig sabihin ng marka na nagkaroon ng tsunami — sundin ang inyong pambansang sentro ng babala sa tsunami.',
+    felt: 'Mga ulat na naramdaman',
+    feltCount: n => `${n} tao ang nag-ulat na naramdaman ito`,
+    feltNone: 'Wala pa',
+    usgsLink: 'Buong detalye sa pahina ng kaganapan ng USGS',
+    placeNote: 'Galing sa USGS ang paglalarawan ng lugar, sa Ingles.',
+
+    listHeading: 'Mga lindol',
+    period: 'Panahon',
+    periods: { month: 'Nakaraang 30 araw', year: 'Nakaraang taon', decade: 'Nakaraang 10 taon', century: 'Mula 1900' },
+    minMagnitude: 'Magnitude',
+    magnitudeAtLeast: mag => `${mag} pataas`,
+    sortNewest: 'Pinakabago muna',
+    sortStrongest: 'Pinakamalakas muna',
+    listSummary: (n, order) => `${n} lindol, ${order === 'newest' ? 'pinakabago muna' : 'pinakamalakas muna'}`,
+    noneMatch: 'Walang lindol na tugma sa filter na ito.',
+    showing: (mag, place) => `Ipinapakita ang magnitude ${mag}, ${place}.`,
+
+    aboutHeading: 'Tungkol sa datos na ito',
+    aboutSource:
+      'Galing ang mga lindol sa katalogong ComCat ng U.S. Geological Survey (USGS), na pinagsasama ang mga ulat mula sa mga seismic network sa buong mundo, kabilang ang mga pambansang ahensiya sa rehiyon. Binabago ang mga bagong lindol habang dumarating ang mas maraming datos, kaya maaaring magbago ang magnitude at lokasyon sa mga unang oras. Nire-refresh ang listahan bawat ilang minuto habang bukas ang pahina.',
+    aboutSignificant:
+      'Mas maliliit na lindol ang kasama sa mas maiikling panahon: magnitude 4.5 pataas sa nakaraang 30 araw, 5 sa nakaraang taon, 6 sa 10 taon at 7 mula 1900. Ang “makabuluhan” ay ayon sa USGS, na nagbibigay ng iskor sa bawat lindol batay sa magnitude, mga ulat na naramdaman at tantiyang epekto.',
+    agenciesHeading: 'Pambansang impormasyon sa lindol at tsunami',
+    agencies: {
+      id: 'Indonesia: mga babala sa lindol at tsunami ng BMKG',
+      ph: 'Pilipinas: impormasyon sa lindol ng PHIVOLCS',
+      my: 'Malaysia: mga update sa lindol at tsunami ng MetMalaysia',
+      th: 'Thailand: Earthquake Observation Division ng TMD',
+      usgsMap: 'USGS: pinakabagong mga lindol sa buong mundo',
+      pager: 'USGS PAGER: mga tantiya ng epekto'
+    },
+    footerData: 'Datos ng lindol: U.S. Geological Survey (pampublikong domain). Datos ng mapa © mga contributor ng OpenStreetMap.',
+    footerDisclaimer: 'Hindi ito serbisyo ng babala. Sa emergency, sundin ang inyong pambansang ahensiya at lokal na awtoridad.'
+  },
 
   categories: {
     good: { label: 'Mabuti', short: 'Mabuti', advice: 'Kasiya-siya ang kalidad ng hangin. Ituloy ang karaniwang gawain sa labas.' },

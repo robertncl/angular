@@ -8,6 +8,7 @@ export const ms: Messages = {
   cityPageTitle: (city, aqi, category) => `${city}: AQI AS ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Langkau ke kandungan utama',
   language: 'Bahasa',
+  nav: { label: 'Bahagian', haze: 'Kualiti udara', quakes: 'Gempa bumi' },
   refresh: 'Muat semula',
   dataFor: 'Data untuk',
   checked: time => `disemak ${time}`,
@@ -115,6 +116,99 @@ export const ms: Messages = {
   footerDataAfter:
     ' (CC BY 4.0), dijana menggunakan maklumat Copernicus Atmosphere Monitoring Service. Data peta © penyumbang OpenStreetMap.',
   footerDisclaimer: 'Bukan nasihat rasmi. Ikut panduan pihak berkuasa tempatan anda.',
+
+  quakes: {
+    tagline: 'Gempa bumi Asia Tenggara',
+    pageTitle: 'Gempa bumi di Asia Tenggara · Haze Watch',
+    loading: 'Memuatkan data gempa bumi…',
+    updated: time => `Dikemas kini ${time}`,
+    loadErrorTitle: 'Tidak dapat memuatkan data gempa bumi',
+    errors: {
+      offline: 'Tidak dapat menghubungi perkhidmatan gempa bumi USGS. Semak sambungan anda dan cuba lagi.',
+      rateLimited: 'Perkhidmatan gempa bumi USGS sedang mengehadkan permintaan. Cuba lagi dalam beberapa minit.',
+      api: detail => `Perkhidmatan gempa bumi USGS memulangkan ralat: ${detail}`,
+      unexpected: 'Berlaku masalah semasa memuatkan data gempa bumi.'
+    },
+
+    latestKicker: 'Gempa bumi ketara terkini',
+    latestHeadline: (mag, place) => `Magnitud ${mag}, ${place}`,
+    latestWhen: (when, ago) => `${when} (${ago})`,
+    latestNone: 'Tiada gempa bumi ketara ditemui bagi rantau ini',
+    latestUnavailable: 'Tidak dapat memuatkan gempa bumi ketara terkini',
+    latestShow: 'Tunjukkan pada peta',
+    unknownPlace: 'Lokasi tidak dinamakan',
+
+    summary: (n, mag, period) =>
+      `${n} gempa bumi bermagnitud ${mag} atau lebih ${
+        { month: 'dalam 30 hari lalu', year: 'dalam setahun lalu', decade: 'dalam 10 tahun lalu', century: 'sejak 1900' }[period]
+      }`,
+    strongest: 'Paling kuat:',
+
+    mapTitle: 'Peta · Episentrum mengikut magnitud dan kedalaman',
+    mapLabel: 'Peta episentrum gempa bumi',
+    mapHint: 'Saiz bulatan menunjukkan magnitud dan warnanya menunjukkan kedalaman. Pilih satu, atau gempa bumi dalam senarai, untuk butirannya.',
+    keyLabel: 'Petunjuk peta',
+    depthClasses: { shallow: 'Cetek', intermediate: 'Pertengahan', deep: 'Dalam' },
+    depthRanges: { shallow: 'kurang daripada 70 km', intermediate: '70–300 km', deep: '300 km atau lebih' },
+    keySignificant: 'Ketara',
+    keyLatest: 'Ketara terkini',
+
+    detailKicker: 'Gempa bumi dipilih',
+    selectPrompt: 'Pilih gempa bumi pada peta atau dalam senarai untuk butirannya.',
+    magnitude: 'Magnitud',
+    magnitudeType: type => `Skala: ${type}`,
+    depth: 'Kedalaman',
+    depthKm: km => `${km} km`,
+    time: 'Masa',
+    timeUtc: time => `${time} UTC`,
+    epicentre: 'Episentrum',
+    latLon: (lat, ns, lon, ew) => `${lat}° ${ns === 'N' ? 'U' : 'S'}, ${lon}° ${ew === 'E' ? 'T' : 'B'}`,
+    significantNote: 'USGS menilai ini sebagai gempa bumi ketara.',
+    pager: 'Anggaran impak (PAGER)',
+    pagerLevels: {
+      green: 'Hijau: sedikit atau tiada kerosakan dijangka',
+      yellow: 'Kuning: sedikit kerosakan dan korban mungkin berlaku',
+      orange: 'Jingga: kerosakan dan korban yang ketara berkemungkinan',
+      red: 'Merah: kerosakan dan korban yang meluas amat berkemungkinan'
+    },
+    pagerNone: 'Tiada anggaran dikeluarkan',
+    tsunamiTitle: 'Gempa bumi di kawasan laut',
+    tsunamiNote:
+      'USGS menandakan gempa bumi besar yang berlaku di laut. Tanda ini tidak bermakna tsunami berlaku — rujuk pusat amaran tsunami negara anda.',
+    felt: 'Laporan dirasai',
+    feltCount: n => `${n} orang melaporkan merasainya`,
+    feltNone: 'Belum ada',
+    usgsLink: 'Butiran penuh di halaman peristiwa USGS',
+    placeNote: 'Keterangan lokasi daripada USGS, dalam bahasa Inggeris.',
+
+    listHeading: 'Gempa bumi',
+    period: 'Tempoh',
+    periods: { month: '30 hari lalu', year: 'Setahun lalu', decade: '10 tahun lalu', century: 'Sejak 1900' },
+    minMagnitude: 'Magnitud',
+    magnitudeAtLeast: mag => `${mag} atau lebih`,
+    sortNewest: 'Terbaharu dahulu',
+    sortStrongest: 'Paling kuat dahulu',
+    listSummary: (n, order) => `${n} gempa bumi, ${order === 'newest' ? 'terbaharu dahulu' : 'paling kuat dahulu'}`,
+    noneMatch: 'Tiada gempa bumi yang sepadan dengan penapis ini.',
+    showing: (mag, place) => `Menunjukkan magnitud ${mag}, ${place}.`,
+
+    aboutHeading: 'Tentang data ini',
+    aboutSource:
+      'Data gempa bumi diambil daripada katalog ComCat Kajian Geologi Amerika Syarikat (USGS), yang menggabungkan laporan daripada rangkaian seismik di seluruh dunia, termasuk agensi kebangsaan di rantau ini. Gempa bumi terkini disemak semula apabila lebih banyak data diterima, jadi magnitud dan lokasi boleh berubah dalam beberapa jam pertama. Senarai dimuat semula setiap beberapa minit semasa halaman dibuka.',
+    aboutSignificant:
+      'Tempoh yang lebih pendek merangkumi gempa bumi yang lebih kecil: magnitud 4.5 ke atas bagi 30 hari lalu, 5 bagi setahun lalu, 6 bagi 10 tahun dan 7 sejak 1900. “Ketara” mengikut USGS, yang menilai setiap peristiwa berdasarkan magnitud, laporan dirasai dan anggaran impak.',
+    agenciesHeading: 'Maklumat gempa bumi dan tsunami kebangsaan',
+    agencies: {
+      id: 'Indonesia: amaran gempa bumi dan tsunami BMKG',
+      ph: 'Filipina: maklumat gempa bumi PHIVOLCS',
+      my: 'Malaysia: maklumat gempa bumi dan tsunami MetMalaysia',
+      th: 'Thailand: Bahagian Pemerhatian Gempa Bumi TMD',
+      usgsMap: 'USGS: gempa bumi terkini di seluruh dunia',
+      pager: 'USGS PAGER: anggaran impak'
+    },
+    footerData: 'Data gempa bumi: Kajian Geologi Amerika Syarikat (domain awam). Data peta © penyumbang OpenStreetMap.',
+    footerDisclaimer: 'Bukan perkhidmatan amaran. Dalam kecemasan, ikut agensi kebangsaan dan pihak berkuasa tempatan anda.'
+  },
 
   categories: {
     good: { label: 'Baik', short: 'Baik', advice: 'Kualiti udara memuaskan. Teruskan aktiviti luar seperti biasa.' },

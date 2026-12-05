@@ -34,7 +34,9 @@ import {
 } from './aqi';
 import { CITIES, CITY_BY_ID, COUNTRIES, City, CountryCode, DEFAULT_CITY_ID, countryName, placeLabel } from './cities';
 import { HazeMapComponent } from './haze-map.component';
-import { I18n, LANGUAGES, type LangCode } from '../i18n/i18n';
+import { I18n } from '../i18n/i18n';
+import { Navigation } from '../shared/navigation';
+import { SiteHeaderComponent } from '../shared/site-header.component';
 
 export type SortOrder = 'worst' | 'best' | 'name';
 
@@ -73,9 +75,9 @@ type OutlookState =
 
 @Component({
   selector: 'app-haze-dashboard',
-  imports: [AqiChartComponent, HazeMapComponent, NgTemplateOutlet],
+  imports: [AqiChartComponent, HazeMapComponent, NgTemplateOutlet, SiteHeaderComponent],
   templateUrl: './haze-dashboard.component.html',
-  styleUrl: './haze-dashboard.component.css',
+  styleUrls: ['../shared/page.css', './haze-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HazeDashboardComponent implements OnInit {
@@ -83,13 +85,12 @@ export class HazeDashboardComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly title = inject(Title);
   private readonly i18n = inject(I18n);
+  private readonly nav = inject(Navigation);
   /** Active strings; templates read `t().key`. */
   protected readonly t = this.i18n.t;
-  protected readonly lang = this.i18n.lang;
-  protected readonly languages = LANGUAGES;
   private readonly destroyRef = inject(DestroyRef);
   private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
-  private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');
+  private readonly topbar = viewChild.required(SiteHeaderComponent, { read: ElementRef<HTMLElement> });
 
   protected readonly categories = AQI_CATEGORIES;
   protected readonly countries = COUNTRIES.filter(c => CITIES.some(city => city.country === c.code));
@@ -206,7 +207,10 @@ export class HazeDashboardComponent implements OnInit {
     });
 
     this.scheduleRefreshes();
-    afterNextRender(() => this.trackTopbarHeight());
+    // Arriving from another page: start reading at the content, as after a page load.
+    afterNextRender(() => {
+      if (this.nav.takeFocusRequest()) document.getElementById('content')?.focus({ preventScroll: true });
+    });
   }
 
   ngOnInit(): void {
@@ -283,17 +287,6 @@ export class HazeDashboardComponent implements OnInit {
   protected setSort(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.sortOrder.set(value === 'best' || value === 'name' ? value : 'worst');
-  }
-
-  protected setLanguage(event: Event): void {
-    void this.i18n.use((event.target as HTMLSelectElement).value as LangCode);
-  }
-
-  protected skipToContent(event: Event): void {
-    // A plain #fragment would resolve against <base href> and reload the page
-    // without the ?city= query, so move focus by hand.
-    event.preventDefault();
-    document.getElementById('content')?.focus();
   }
 
   // --- Template helpers ---------------------------------------------------
@@ -391,23 +384,6 @@ export class HazeDashboardComponent implements OnInit {
     if (rect.top >= covered && rect.top < window.innerHeight * 0.5) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-  }
-
-  /**
-   * Publish the sticky top bar's real height as --topbar-h on <html>. It wraps
-   * on phones, grows with the Android status-bar inset and with text size, so
-   * scroll-padding (scrollIntoView, the skip link, focus scrolling) and the
-   * sticky detail column read it instead of assuming a fixed height.
-   */
-  private trackTopbarHeight(): void {
-    const bar = this.topbar().nativeElement;
-    const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty('--topbar-h', `${bar.offsetHeight}px`));
-    observer.observe(bar);
-    this.destroyRef.onDestroy(() => {
-      observer.disconnect();
-      root.style.removeProperty('--topbar-h');
-    });
   }
 
   /**

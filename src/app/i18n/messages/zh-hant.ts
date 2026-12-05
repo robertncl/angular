@@ -11,6 +11,7 @@ export const zhHant: Messages = {
   cityPageTitle: (city, aqi, category) => `${city}：美國 AQI ${aqi}（${category}）· 煙霾觀察`,
   skipToContent: '跳至主要內容',
   language: '語言',
+  nav: { label: '欄目', haze: '空氣品質', quakes: '地震' },
   refresh: '重新整理',
   dataFor: '資料時間',
   checked: time => `${time} 已更新`,
@@ -116,6 +117,96 @@ export const zhHant: Messages = {
   footerDataBefore: '空氣品質與風資料來自 ',
   footerDataAfter: '（CC BY 4.0），使用哥白尼大氣監測服務的資訊產生。地圖資料 © OpenStreetMap 貢獻者。',
   footerDisclaimer: '本網站並非官方通告。請遵循當地主管機關的指引。',
+
+  quakes: {
+    tagline: '東南亞地震',
+    pageTitle: '東南亞地震 · Haze Watch',
+    loading: '正在載入地震資料…',
+    updated: time => `更新於 ${time}`,
+    loadErrorTitle: '無法載入地震資料',
+    errors: {
+      offline: '無法連線至美國地質調查局（USGS）地震服務。請檢查網路連線後再試一次。',
+      rateLimited: 'USGS 地震服務正在限制請求。請幾分鐘後再試。',
+      api: detail => `USGS 地震服務傳回錯誤：${detail}`,
+      unexpected: '載入地震資料時發生錯誤。'
+    },
+
+    latestKicker: '最近一次重大地震',
+    latestHeadline: (mag, place) => `規模 ${mag} 地震，${place}`,
+    latestWhen: (when, ago) => `${when}（${ago}）`,
+    latestNone: '找不到本地區的重大地震',
+    latestUnavailable: '無法載入最近一次重大地震',
+    latestShow: '在地圖上查看',
+    unknownPlace: '未命名地點',
+
+    summary: (n, mag, period) =>
+      `${{ month: '過去 30 天內', year: '過去一年內', decade: '過去 10 年內', century: '1900 年以來' }[period]}共有 ${n} 次規模 ${mag} 以上地震`,
+    strongest: '最強：',
+
+    mapTitle: '地圖 · 依規模和深度顯示震央',
+    mapLabel: '地震震央地圖',
+    mapHint: '圓圈大小代表規模，顏色代表震源深度。選擇圓圈或清單中的地震即可查看詳細資料。',
+    keyLabel: '圖例',
+    depthClasses: { shallow: '淺層', intermediate: '中層', deep: '深層' },
+    depthRanges: { shallow: '70 公里以內', intermediate: '70–300 公里', deep: '300 公里以上' },
+    keySignificant: '重大地震',
+    keyLatest: '最近一次重大地震',
+
+    detailKicker: '所選地震',
+    selectPrompt: '在地圖或清單中選擇地震以查看詳細資料。',
+    magnitude: '規模',
+    magnitudeType: type => `規模類型：${type}`,
+    depth: '深度',
+    depthKm: km => `${km} 公里`,
+    time: '時間',
+    timeUtc: time => `${time}（UTC）`,
+    epicentre: '震央',
+    latLon: (lat, ns, lon, ew) => `${ns === 'N' ? '北緯' : '南緯'} ${lat}°，${ew === 'E' ? '東經' : '西經'} ${lon}°`,
+    significantNote: 'USGS 將其列為重大地震。',
+    pager: '影響評估（PAGER）',
+    pagerLevels: {
+      green: '綠色：預計幾乎沒有損害',
+      yellow: '黃色：可能造成一些損害和傷亡',
+      orange: '橙色：可能造成嚴重損害和傷亡',
+      red: '紅色：很可能造成大範圍損害和傷亡'
+    },
+    pagerNone: '未發布評估',
+    tsunamiTitle: '海域地震',
+    tsunamiNote: 'USGS 會標記發生在海域的較大地震。此標記並不代表發生了海嘯——請以本國海嘯警報中心的資訊為準。',
+    felt: '有感回報',
+    feltCount: n => `${n} 人回報有感`,
+    feltNone: '尚無',
+    usgsLink: '在 USGS 事件頁面查看完整資料',
+    placeNote: '地點描述來自 USGS，為英文。',
+
+    listHeading: '地震',
+    period: '期間',
+    periods: { month: '過去 30 天', year: '過去一年', decade: '過去 10 年', century: '1900 年以來' },
+    minMagnitude: '規模',
+    magnitudeAtLeast: mag => `規模 ${mag} 以上`,
+    sortNewest: '最新優先',
+    sortStrongest: '最強優先',
+    listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新優先' : '最強優先'}`,
+    noneMatch: '沒有符合篩選條件的地震。',
+    showing: (mag, place) => `正在顯示規模 ${mag} 地震，${place}。`,
+
+    aboutHeading: '關於這些資料',
+    aboutSource:
+      '地震資料來自美國地質調查局（USGS）的 ComCat 目錄，彙整全球地震觀測網（包括本地區各國機構）的報告。近期地震會隨著資料增加而修正，因此規模和位置在最初幾小時內可能改變。頁面開啟時，清單每隔幾分鐘更新一次。',
+    aboutSignificant:
+      '期間越短，收錄的地震越小：過去 30 天為規模 4.5 以上，過去一年為 5，10 年為 6，1900 年以來為 7。「重大地震」採用 USGS 的標準，依規模、有感回報和預估影響為每次地震評分。',
+    agenciesHeading: '各國地震與海嘯資訊',
+    agencies: {
+      id: '印尼：BMKG 地震與海嘯警報',
+      ph: '菲律賓：PHIVOLCS 地震資訊',
+      my: '馬來西亞：MetMalaysia 地震與海嘯通報',
+      th: '泰國：TMD 地震觀測處',
+      usgsMap: 'USGS：全球最新地震',
+      pager: 'USGS PAGER：影響評估'
+    },
+    footerData: '地震資料：美國地質調查局（公有領域）。地圖資料 © OpenStreetMap 貢獻者。',
+    footerDisclaimer: '本頁並非警報服務。緊急情況下，請遵循本國機構及地方政府的指示。'
+  },
 
   categories: {
     good: { label: '良好', short: '良好', advice: '空氣品質令人滿意，可照常進行戶外活動。' },
