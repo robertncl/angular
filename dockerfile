@@ -2,7 +2,7 @@
 # node:26-alpine, pinned as tag@digest: a bare `node@sha256:` gives Dependabot no
 # tag to track, so it proposed node:latest (Debian) in #113. CI and the devcontainer
 # run Node 24; Angular supports both (engines: ^24.15 || >=26).
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 
 WORKDIR /app
 
