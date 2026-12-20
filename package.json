@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "22.3.1",
-    "@angular/cli": "22.3.1",
+    "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.3",
     "@capacitor/cli": "9.1.1",
     "@vitest/browser-playwright": "5.1.2",
