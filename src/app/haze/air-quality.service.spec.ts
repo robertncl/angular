@@ -1,9 +1,9 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AIR_QUALITY_API, AirQualityError, AirQualityService, CityOutlook, CityReading, WEATHER_API, nextHourBoundary } from './air-quality.service';
+import { AIR_QUALITY_API, AirQualityError, AirQualityService, CityOutlook, CityReading, REQUEST_TIMEOUT_MS, WEATHER_API, nextHourBoundary } from './air-quality.service';
 import { CITY_BY_ID, City } from './cities';
 
 describe('AirQualityService', () => {
@@ -288,5 +288,57 @@ describe('AirQualityService', () => {
       expect(nextHourBoundary(Date.UTC(2026, 9, 26, 12, 0))).toBe(Date.UTC(2026, 9, 26, 13, 0));
       expect(nextHourBoundary(Date.UTC(2026, 9, 26, 12, 59, 59))).toBe(Date.UTC(2026, 9, 26, 13, 0));
     });
+  });
+});
+
+/** Through the real fetch backend, since the testing backend ignores timeouts. */
+describe('AirQualityService when a request stalls', () => {
+  const singapore = CITY_BY_ID.get('singapore')!;
+  const air = { timezone: 'Asia/Singapore', current: { time: 1_792_134_000, us_aqi: 164 } };
+  let service: AirQualityService;
+
+  /** A fetch that answers URLs starting with `answers`, and leaves the rest hanging until aborted. */
+  function stubFetch(answers?: string): void {
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
+      answers && url.startsWith(answers)
+        ? Promise.resolve(new Response(JSON.stringify(air), { headers: { 'content-type': 'application/json' } }))
+        : new Promise((_, reject) => init.signal!.addEventListener('abort', () => reject(init.signal!.reason)))
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideHttpClient(withFetch())] });
+    service = TestBed.inject(AirQualityService);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('fails as offline instead of loading for ever', async () => {
+    stubFetch();
+    let error: AirQualityError | undefined;
+    service.getCurrent([singapore]).subscribe({ error: e => (error = e) });
+
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+    expect(error).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(error?.code).toBe('offline');
+  });
+
+  it('completes without wind when only wind stalls, so the next refresh can run', async () => {
+    stubFetch(AIR_QUALITY_API);
+    const emitted: CityReading[][] = [];
+    let done = false;
+    service.getCurrent([singapore]).subscribe({ next: r => emitted.push(r), complete: () => (done = true) });
+
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+    expect(emitted.at(-1)?.[0].usAqi).toBe(164);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(done).toBe(true);
+    expect(emitted.at(-1)?.[0].windSpeed).toBeNull();
   });
 });

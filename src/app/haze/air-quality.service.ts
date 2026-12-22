@@ -24,6 +24,15 @@ const CURRENT_AIR = [
   'aerosol_optical_depth'
 ] as const;
 
+/**
+ * Give up on a stalled request. Without this a connection that never answers
+ * (captive portals, flaky mobile data) never errors either, so the page would
+ * neither retry nor accept a manual refresh. Surfaces as `offline`.
+ */
+export const REQUEST_TIMEOUT_MS = 20 * 1000;
+/** Longest API-supplied error reason to show. */
+const MAX_DETAIL = 120;
+
 const OUTLOOK_TTL_MS = 15 * 60 * 1000;
 export const HOUR_MS = 60 * 60 * 1000;
 
@@ -104,7 +113,8 @@ export class AirQualityService {
     const longitude = cities.map(c => c.lon).join(',');
 
     const air$ = this.http.get<OmLocation | OmLocation[]>(AIR_QUALITY_API, {
-      params: { latitude, longitude, current: CURRENT_AIR.join(','), timezone: 'auto', timeformat: 'unixtime' }
+      params: { latitude, longitude, current: CURRENT_AIR.join(','), timezone: 'auto', timeformat: 'unixtime' },
+      timeout: REQUEST_TIMEOUT_MS
     });
     const wind$ = this.http
       .get<OmLocation | OmLocation[]>(WEATHER_API, {
@@ -115,7 +125,8 @@ export class AirQualityService {
           wind_speed_unit: 'kmh',
           timezone: 'auto',
           timeformat: 'unixtime'
-        }
+        },
+        timeout: REQUEST_TIMEOUT_MS
       })
       // `undefined` = still pending, `null` = failed; both render without wind.
       .pipe(
@@ -154,7 +165,8 @@ export class AirQualityService {
           forecast_days: 4,
           timezone: 'auto',
           timeformat: 'unixtime'
-        }
+        },
+        timeout: REQUEST_TIMEOUT_MS
       })
       .pipe(
         map(res => toOutlook(city, res)),
@@ -217,7 +229,7 @@ function toAirQualityError(err: unknown): AirQualityError {
     if (err.status === 0) return new AirQualityError('offline', 'Could not reach the air-quality service.');
     if (err.status === 429) return new AirQualityError('rate-limited', 'The air-quality service is rate-limiting requests.');
     const reason = (err.error as { reason?: unknown } | null)?.reason;
-    const detail = typeof reason === 'string' ? reason : `HTTP ${err.status}`;
+    const detail = typeof reason === 'string' ? reason.slice(0, MAX_DETAIL) : `HTTP ${err.status}`;
     return new AirQualityError('api', `The air-quality service returned an error: ${detail}`, detail);
   }
   return new AirQualityError('unexpected', err instanceof Error ? err.message : 'Unexpected error loading air-quality data.');
