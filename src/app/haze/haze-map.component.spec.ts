@@ -5,6 +5,8 @@ import type * as L from 'leaflet';
 import { CityReading } from './air-quality.service';
 import { CITY_BY_ID } from './cities';
 import { HazeMapComponent } from './haze-map.component';
+import { I18n } from '../i18n/i18n';
+import { id } from '../i18n/messages/id';
 
 function reading(id: string, usAqi: number | null): CityReading {
   return {
@@ -90,6 +92,22 @@ describe('HazeMapComponent', () => {
     expect(markers().map(m => m.textContent)).toEqual(['42']);
     expect(markers()[0].dataset['cat']).toBe('good');
     expect(markers()[0].classList).toContain('is-selected');
+  });
+
+  it('keeps its markers when only wind changes', async () => {
+    const before = markers();
+    fixture.componentRef.setInput('readings', readings.map(r => ({ ...r, windSpeed: 12, windFrom: 90 })));
+    await fixture.whenStable();
+    expect(markers()).toEqual(before);
+    expect(markers()[0]).toBe(before[0]);
+  });
+
+  it('builds tooltips in the language active when they open', async () => {
+    const before = markers()[0];
+    await TestBed.inject(I18n).use('id', false);
+    await fixture.whenStable();
+    before.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(host.querySelector('.map-tooltip')?.textContent).toContain(id.categories.unhealthy.short);
   });
 
   /** ResizeObserver callbacks run during the next rendering steps. */

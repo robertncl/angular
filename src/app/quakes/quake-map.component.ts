@@ -65,7 +65,7 @@ export class QuakeMapComponent {
     effect(() => {
       const quakes = this.quakes();
       const latest = this.latest();
-      // Tooltips are built as DOM, so a language change rebuilds them too.
+      // The target's label follows the locale, so a language change redraws.
       this.t();
       if (!this.ready()) return;
       this.render(quakes, latest);
@@ -98,6 +98,8 @@ export class QuakeMapComponent {
     this.latestMarker = undefined;
     this.latestEl = undefined;
 
+    // Tooltips are passed as functions: Leaflet builds each one when it opens,
+    // not hundreds up front for circles nobody hovers.
     // Largest first, so smaller circles stay on top and clickable.
     const ordered = [...quakes].sort((a, b) => (b.mag ?? 0) - (a.mag ?? 0));
     for (const q of ordered) {
@@ -111,7 +113,7 @@ export class QuakeMapComponent {
         fill: true,
         bubblingMouseEvents: false
       })
-        .bindTooltip(this.tooltip(q), { direction: 'top', offset: [0, -markerRadius(q.mag)], className: 'map-tooltip' })
+        .bindTooltip(() => this.tooltip(q), { direction: 'top', offset: [0, -markerRadius(q.mag)], className: 'map-tooltip' })
         .on('click', () => this.quakeSelected.emit(q.id));
       dot.addTo(this.dotLayer!);
       this.dots.set(q.id, dot);
@@ -124,7 +126,7 @@ export class QuakeMapComponent {
         keyboard: false,
         zIndexOffset: 2000
       })
-        .bindTooltip(this.tooltip(latest, this.t().quakes.keyLatest), { direction: 'top', offset: [0, -18], className: 'map-tooltip' })
+        .bindTooltip(() => this.tooltip(latest, this.t().quakes.keyLatest), { direction: 'top', offset: [0, -18], className: 'map-tooltip' })
         .on('click', () => this.quakeSelected.emit(latest.id));
       this.latestMarker.addTo(this.latestLayer!);
     }

@@ -5,6 +5,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -51,6 +52,13 @@ export class HazeMapComponent {
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
+  /**
+   * The readings as far as the markers are concerned. Every refresh emits
+   * twice, the second time only to fill in wind, which the map doesn't show;
+   * treating those as equal avoids redrawing (and closing an open tooltip).
+   */
+  private readonly markerReadings = computed(() => this.readings(), { equal: sameMarkers });
+
   private region?: RegionMap;
   private markerLayer?: L.LayerGroup;
   private readonly markers = new Map<string, { marker: L.Marker; el: HTMLElement }>();
@@ -59,9 +67,7 @@ export class HazeMapComponent {
     afterNextRender(() => this.initMap());
 
     effect(() => {
-      const readings = this.readings();
-      // Tooltips are built as DOM, so a language change rebuilds them too.
-      this.t();
+      const readings = this.markerReadings();
       if (!this.ready()) return;
       this.renderMarkers(readings);
       // Re-apply the current highlight to the new markers without panning;
@@ -100,23 +106,12 @@ export class HazeMapComponent {
 
     for (const r of readings) {
       const cat = aqiCategory(r.usAqi);
-      const t = this.i18n.t();
       // Built with textContent rather than an HTML string so nothing from the
       // API ever reaches innerHTML.
       const el = document.createElement('span');
       el.className = 'haze-marker';
       el.dataset['cat'] = cat?.id ?? 'none';
       el.textContent = formatAqi(r.usAqi);
-
-      const tip = document.createElement('span');
-      const name = document.createElement('strong');
-      name.textContent = this.i18n.cityName(r.city.id, r.city.name);
-      tip.append(
-        name,
-        ` · ${placeLabel(r.city, t)}`,
-        document.createElement('br'),
-        `US AQI ${formatAqi(r.usAqi)}${cat ? ` — ${t.categories[cat.id].short}` : ''}`
-      );
 
       const marker = L.marker([r.city.lat, r.city.lon], {
         icon: L.divIcon({ html: el, className: 'haze-marker-anchor', iconSize: [0, 0], iconAnchor: [0, 0] }),
@@ -125,12 +120,28 @@ export class HazeMapComponent {
         keyboard: false,
         riseOnHover: true
       })
-        .bindTooltip(tip, { direction: 'top', offset: [0, -12], className: 'map-tooltip' })
+        .bindTooltip(() => this.tooltip(r), { direction: 'top', offset: [0, -12], className: 'map-tooltip' })
         .on('click', () => this.citySelected.emit(r.city.id));
 
       marker.addTo(this.markerLayer!);
       this.markers.set(r.city.id, { marker, el });
     }
+  }
+
+  /** Built when the tooltip opens, so it is always in the current language. */
+  private tooltip(r: CityReading): HTMLElement {
+    const t = this.i18n.t();
+    const cat = aqiCategory(r.usAqi);
+    const tip = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = this.i18n.cityName(r.city.id, r.city.name);
+    tip.append(
+      name,
+      ` · ${placeLabel(r.city, t)}`,
+      document.createElement('br'),
+      `US AQI ${formatAqi(r.usAqi)}${cat ? ` — ${t.categories[cat.id].short}` : ''}`
+    );
+    return tip;
   }
 
   private highlight(id: string | null, pan: boolean): void {
@@ -142,4 +153,9 @@ export class HazeMapComponent {
     const target = id ? this.markers.get(id) : undefined;
     if (pan && target && this.region) revealOnMap(this.region.map, target.marker.getLatLng());
   }
+}
+
+/** Whether two sets of readings draw the same markers: same cities, same AQI. */
+function sameMarkers(a: readonly CityReading[], b: readonly CityReading[]): boolean {
+  return a.length === b.length && a.every((r, i) => r.city === b[i].city && r.usAqi === b[i].usAqi);
 }
