@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only what Capacitor's WebView needs: the photo a file input's camera capture
+  writes to getExternalFilesDir(DIRECTORY_PICTURES). The template default
+  shared all of external storage and the whole cache directory. A plugin that
+  shares other files needs its own, equally narrow, entry here.
+-->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <external-files-path name="my_images" path="Pictures/" />
 </paths>
