@@ -16,6 +16,7 @@ import { Title } from '@angular/platform-browser';
 import { Subject, catchError, finalize, map, of, switchMap, tap } from 'rxjs';
 
 import { I18n } from '../i18n/i18n';
+import { dateFormat, numberFormat } from '../shared/intl';
 import { Navigation } from '../shared/navigation';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 import { EarthquakeService, PERIOD_ORDER, PERIODS, Quake, QuakeError, QuakePeriod } from './earthquake.service';
@@ -209,7 +210,7 @@ export class QuakePageComponent {
 
   /** In the reader's own time zone; `zone` names it, for the detail card. */
   protected when(time: number, zone = false): string {
-    return new Intl.DateTimeFormat(this.i18n.locale(), {
+    return dateFormat(this.i18n.locale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -221,7 +222,7 @@ export class QuakePageComponent {
   }
 
   protected whenUtc(time: number): string {
-    const formatted = new Intl.DateTimeFormat(this.i18n.locale(), {
+    const formatted = dateFormat(this.i18n.locale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -242,17 +243,17 @@ export class QuakePageComponent {
   }
 
   protected localTime(epochMs: number): string {
-    return new Intl.DateTimeFormat(this.i18n.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
+    return dateFormat(this.i18n.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
   }
 
   /** "7.73° S, 127.54° E", written the reader's way (LS/BT, 南纬/东经…). */
   protected coordinates(q: Quake): string {
-    const fmt = new Intl.NumberFormat(this.i18n.locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = numberFormat(this.i18n.locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return this.t().quakes.latLon(fmt.format(Math.abs(q.lat)), q.lat < 0 ? 'S' : 'N', fmt.format(Math.abs(q.lon)), q.lon < 0 ? 'W' : 'E');
   }
 
   protected count(n: number): string {
-    return new Intl.NumberFormat(this.i18n.locale()).format(n);
+    return numberFormat(this.i18n.locale()).format(n);
   }
 
   protected errorText(error: QuakeError): string {

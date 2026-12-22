@@ -35,6 +35,7 @@ import {
 import { CITIES, CITY_BY_ID, COUNTRIES, City, CountryCode, DEFAULT_CITY_ID, countryName, placeLabel } from './cities';
 import { HazeMapComponent } from './haze-map.component';
 import { I18n } from '../i18n/i18n';
+import { collator, dateFormat, numberFormat } from '../shared/intl';
 import { Navigation } from '../shared/navigation';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 
@@ -309,7 +310,7 @@ export class HazeDashboardComponent implements OnInit {
 
   protected decimal(value: number | null, digits: number): string {
     if (value == null) return '–';
-    return new Intl.NumberFormat(this.i18n.locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    return numberFormat(this.i18n.locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   }
 
   protected cityName(city: City): string {
@@ -365,7 +366,7 @@ export class HazeDashboardComponent implements OnInit {
   }
 
   protected localTime(epochMs: number): string {
-    return new Intl.DateTimeFormat(this.i18n.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
+    return dateFormat(this.i18n.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
   }
 
   // --- Internals ----------------------------------------------------------
@@ -439,7 +440,7 @@ function compareReadings(
   name: (r: CityReading) => string,
   locale: string
 ): number {
-  const byName = () => name(a).localeCompare(name(b), locale);
+  const byName = () => collator(locale).compare(name(a), name(b));
   if (order === 'name') return byName();
   // Cities without a reading always sink to the bottom.
   if (a.usAqi == null || b.usAqi == null) {

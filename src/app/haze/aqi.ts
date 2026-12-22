@@ -1,3 +1,5 @@
+import { dateFormat, numberFormat } from '../shared/intl';
+
 export type AqiCategoryId =
   | 'good'
   | 'moderate'
@@ -72,7 +74,7 @@ export function compassPoint(degrees: number): CompassPoint {
 export function formatConcentration(value: number | null | undefined, locale = 'en'): string {
   if (value == null || !Number.isFinite(value)) return '–';
   const digits = value < 10 ? 1 : 0;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  return numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
 
 export function formatAqi(value: number | null | undefined): string {
@@ -163,8 +165,8 @@ export function safeFormatter(
   locale = 'en-GB'
 ): Intl.DateTimeFormat {
   try {
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    return dateFormat(locale, { ...options, timeZone });
   } catch {
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+    return dateFormat(locale, { ...options, timeZone: 'UTC' });
   }
 }
