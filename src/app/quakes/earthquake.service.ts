@@ -80,6 +80,13 @@ export class QuakeError extends Error {
   }
 }
 
+/**
+ * Give up on a stalled request, so the page shows its error and "try again"
+ * instead of loading for ever. Longer than for air quality: USGS can take
+ * several seconds over a century of events. Surfaces as `offline`.
+ */
+export const REQUEST_TIMEOUT_MS = 30 * 1000;
+
 /** USGS serves these with a one-minute cache; a short page visit shouldn't refetch them. */
 const CACHE_TTL_MS = 2 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -126,7 +133,7 @@ export class EarthquakeService {
         ...extra
       }
     });
-    return this.http.get<unknown>(USGS_EVENT_API, { params }).pipe(
+    return this.http.get<unknown>(USGS_EVENT_API, { params, timeout: REQUEST_TIMEOUT_MS }).pipe(
       map(body => parseQuakes(body)),
       tap(quakes => this.cache.set(key, { at: Date.now(), quakes })),
       catchError(err => throwError(() => toQuakeError(err)))

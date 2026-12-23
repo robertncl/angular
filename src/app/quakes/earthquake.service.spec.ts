@@ -4,7 +4,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { EarthquakeService, PERIODS, QuakeError, SIGNIFICANT, USGS_EVENT_API, parseQuakes, startTime } from './earthquake.service';
+import { EarthquakeService, PERIODS, QuakeError, REQUEST_TIMEOUT_MS, SIGNIFICANT, USGS_EVENT_API, parseQuakes, startTime } from './earthquake.service';
 import { collection, feature } from './quake-fixtures.testing';
 
 describe('parseQuakes', () => {
@@ -109,6 +109,13 @@ describe('EarthquakeService', () => {
     const forced = firstValueFrom(service.getEvents('year', true));
     http.expectOne(r => r.url === USGS_EVENT_API).flush(collection());
     expect(await forced).toEqual([]);
+  });
+
+  it('puts a time limit on every request', () => {
+    service.getEvents('century').subscribe();
+    const req = http.expectOne(r => r.url === USGS_EVENT_API);
+    expect(req.request.timeout).toBe(REQUEST_TIMEOUT_MS);
+    req.flush(collection());
   });
 
   it('finds the latest significant quake over the whole record', async () => {
