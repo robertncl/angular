@@ -16,6 +16,7 @@ import {
 import * as L from 'leaflet';
 
 import { I18n } from '../i18n/i18n';
+import { dateFormat } from '../shared/intl';
 import { RegionMap, createRegionMap, revealOnMap } from '../shared/region-map';
 import { Quake } from './earthquake.service';
 import { depthClass, formatKm, formatMagnitude, isSignificant, markerRadius } from './quake';
@@ -171,7 +172,7 @@ export class QuakeMapComponent {
     if (heading) tip.append(heading, document.createElement('br'));
     const mag = document.createElement('strong');
     mag.textContent = `M${formatMagnitude(q.mag, locale)}`;
-    const when = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(q.time);
+    const when = dateFormat(locale, { dateStyle: 'medium' }).format(q.time);
     tip.append(
       mag,
       ` · ${q.place ?? t.quakes.unknownPlace}`,

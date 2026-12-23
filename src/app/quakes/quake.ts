@@ -1,3 +1,4 @@
+import { numberFormat, relativeTimeFormat } from '../shared/intl';
 import { Quake, SIGNIFICANT } from './earthquake.service';
 
 export type DepthClass = 'shallow' | 'intermediate' | 'deep';
@@ -26,17 +27,17 @@ export function markerRadius(mag: number | null): number {
 /** "6.8" — one decimal, as magnitudes are reported, in the reader's digits and separator. */
 export function formatMagnitude(mag: number | null, locale: string): string {
   if (mag == null) return '–';
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(mag);
+  return numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(mag);
 }
 
 export function formatKm(km: number | null, locale: string): string {
   if (km == null) return '–';
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(0, km));
+  return numberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(0, km));
 }
 
 /** "2 days ago", "last month", "8 years ago", in the reader's language. */
 export function relativeTime(time: number, now: number, locale: string): string {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const rtf = relativeTimeFormat(locale);
   const seconds = (time - now) / 1000;
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['minute', 60],
