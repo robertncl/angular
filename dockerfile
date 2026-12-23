@@ -31,9 +31,10 @@ COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/angular/browser /usr/share/nginx/html
 
 # Run unprivileged. Port 8080 (not 80) so no capability to bind a low port is
-# needed; nginx's runtime dirs must be writable by the nginx user.
+# needed; nginx's runtime dirs must be writable by the nginx user. The web root
+# stays root-owned, so a compromised worker can't rewrite the site it serves.
 RUN touch /var/run/nginx.pid \
-    && chown -R nginx:nginx /var/run/nginx.pid /var/cache/nginx /usr/share/nginx/html
+    && chown -R nginx:nginx /var/run/nginx.pid /var/cache/nginx
 
 USER nginx
 EXPOSE 8080
