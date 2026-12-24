@@ -34,7 +34,8 @@ the URL (`/?city=pekanbaru`) and remembered in `localStorage`.
 
 The earthquake page refreshes every 5 minutes while visible (USGS caches responses for a minute), and keeps its
 period and selected event in the URL (`/earthquakes?period=decade&event=us6000ucij`). The page is a record, not a
-warning service; it says so and points to BMKG, PHIVOLCS, MetMalaysia and TMD.
+warning service; it says so and points to BMKG, PHIVOLCS, MetMalaysia and TMD. The list shows 50 events at a time, with a
+"show more" button; the map and counts always cover every match.
 
 ## Code map
 

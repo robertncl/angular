@@ -195,6 +195,8 @@ export const en = {
     sortStrongest: 'Strongest first',
     listSummary: (n: number, order: 'newest' | 'strongest') =>
       `${n} ${n === 1 ? 'earthquake' : 'earthquakes'}, ${order === 'newest' ? 'newest first' : 'strongest first'}`,
+    showMore: (n: number) => `Show ${n} more`,
+    shownOf: (shown: number, total: number) => `Showing ${shown} of ${total}`,
     noneMatch: 'No earthquakes match this filter.',
     showing: (mag: string, place: string) => `Showing magnitude ${mag}, ${place}.`,
 

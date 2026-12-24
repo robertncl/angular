@@ -183,6 +183,8 @@ export const zh: Messages = {
     sortNewest: '最新优先',
     sortStrongest: '最强优先',
     listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新优先' : '最强优先'}`,
+    showMore: n => `再显示 ${n} 次`,
+    shownOf: (shown, total) => `已显示 ${shown} / ${total} 次`,
     noneMatch: '没有符合筛选条件的地震。',
     showing: (mag, place) => `正在显示 ${mag} 级地震，${place}。`,
 

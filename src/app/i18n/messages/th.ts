@@ -190,6 +190,8 @@ export const th: Messages = {
     sortNewest: 'ล่าสุดก่อน',
     sortStrongest: 'รุนแรงที่สุดก่อน',
     listSummary: (n, order) => `แผ่นดินไหว ${n} ครั้ง ${order === 'newest' ? 'ล่าสุดก่อน' : 'รุนแรงที่สุดก่อน'}`,
+    showMore: n => `แสดงเพิ่มอีก ${n} รายการ`,
+    shownOf: (shown, total) => `แสดง ${shown} จาก ${total} รายการ`,
     noneMatch: 'ไม่มีแผ่นดินไหวที่ตรงกับตัวกรองนี้',
     showing: (mag, place) => `กำลังแสดงแผ่นดินไหวขนาด ${mag} ${place}`,
 
