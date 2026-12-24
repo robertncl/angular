@@ -77,7 +77,8 @@ language on first visit, remembers a choice made in the top-bar picker, and swit
 Strings live in `src/app/i18n/messages/`. `en.ts` is the source and defines the `Messages` type, so a translation that
 misses a key or a parameter doesn't compile. Strings that take values are functions, which leaves word order and
 plurals to each language. English ships in the main bundle; each other language is its own lazy chunk (about 3 kB
-compressed), loaded by an app initializer before first render so there's no flash of English. Dates and numbers use
+compressed), loaded by an app initializer before first render so there's no flash of English (for at most 3 seconds: on a
+stalled connection the page starts in English and switches when the translation arrives). Dates and numbers use
 the language's locale (`8,4` and `1.466` in Indonesian). City names are translated where the script differs (both Chinese
 scripts, Thai) or a common exonym exists (Vietnamese); untranslated names fall back to English.
 
