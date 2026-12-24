@@ -15,12 +15,24 @@
   --page-max: 1200px;
   --chart-band-opacity: 0.32;
 
+  /* How much of the window the top bar covers while scrolling: its measured
+     height where it sticks, only the status-bar inset where it doesn't. */
+  --topbar-cover: var(--topbar-h, 56px);
+
   /* Capacitor's SystemBars plugin injects --safe-area-inset-* on Android;
      browsers (and newer WebViews) report env(). */
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+/* Phones, upright or sideways: the bar scrolls away (see
+   site-header.component.css; keep the two queries the same). */
+@media (max-width: 600px), (max-height: 500px) {
+  :root {
+    --topbar-cover: var(--safe-top);
+  }
 }
 
 /* Any element tagged with an AQI category exposes --cat / --cat-ink.
@@ -67,9 +79,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Anything scrolled into view lands below the sticky top bar, whose
-     height the dashboard measures into --topbar-h. */
-  scroll-padding-block-start: calc(var(--topbar-h, 0px) + 16px);
+  /* Anything scrolled into view lands below the sticky top bar. */
+  scroll-padding-block-start: calc(var(--topbar-cover) + 16px);
 }
 
 body {

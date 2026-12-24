@@ -384,7 +384,8 @@ export class HazeDashboardComponent implements OnInit {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     // The sticky top bar covers the top of the viewport, so "in view" starts below it.
-    const covered = this.topbar().nativeElement.getBoundingClientRect().bottom;
+    // On phones the bar scrolls away; the window's own top edge is then the limit.
+    const covered = Math.max(0, this.topbar().nativeElement.getBoundingClientRect().bottom);
     if (rect.top >= covered && rect.top < window.innerHeight * 0.5) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
