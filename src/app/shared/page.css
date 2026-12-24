@@ -109,13 +109,13 @@
       'list detail';
   }
 
-  /* 24px below the sticky top bar (80px with the 56px bar; --topbar-h is
-     measured). The card scrolls on its own when it's taller than the
+  /* 24px below the sticky top bar (80px with the 56px bar; --topbar-cover
+     follows it). The card scrolls on its own when it's taller than the
      window, so nothing in it is ever out of reach. */
   .detail {
     position: sticky;
-    top: calc(var(--topbar-h, 56px) + 24px);
-    max-block-size: calc(100dvh - var(--topbar-h, 56px) - 48px);
+    top: calc(var(--topbar-cover) + 24px);
+    max-block-size: calc(100dvh - var(--topbar-cover) - 48px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

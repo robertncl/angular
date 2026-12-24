@@ -13,6 +13,24 @@
   background: var(--acme-color-canvas);
 }
 
+/* On phones the bar wraps to two or three rows, up to a third of the window,
+   so it scrolls away with the page. A strip stays behind the Android status
+   bar, whose icons would otherwise sit on the content. */
+@media (max-width: 600px), (max-height: 500px) {
+  :host {
+    position: relative;
+  }
+
+  :host::before {
+    content: '';
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--safe-top);
+    background: var(--acme-color-canvas);
+  }
+}
+
 .topbar__inner {
   display: flex;
   flex-wrap: wrap;

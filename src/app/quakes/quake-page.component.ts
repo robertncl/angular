@@ -327,7 +327,8 @@ export class QuakePageComponent {
     const el = this.detailPanel()?.nativeElement;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const covered = (this.topbar().nativeElement as HTMLElement).getBoundingClientRect().bottom;
+    // On phones the bar scrolls away; the window's own top edge is then the limit.
+    const covered = Math.max(0, (this.topbar().nativeElement as HTMLElement).getBoundingClientRect().bottom);
     if (rect.top >= covered && rect.top < window.innerHeight * 0.5) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });

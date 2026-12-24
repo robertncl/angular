@@ -60,7 +60,8 @@ export class SiteHeaderComponent {
     const bar = this.el.nativeElement;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => root.style.setProperty('--topbar-h', `${bar.offsetHeight}px`));
-    observer.observe(bar);
+    // The border box: Capacitor sets the status-bar inset, which is padding, after load.
+    observer.observe(bar, { box: 'border-box' });
     this.destroyRef.onDestroy(() => {
       observer.disconnect();
       root.style.removeProperty('--topbar-h');
