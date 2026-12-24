@@ -143,6 +143,11 @@
   position: relative;
   isolation: isolate;
   aspect-ratio: 1;
+  /* The floor belongs here, not on the map inside: a map taller than its
+     frame loses its bottom edge, where the OpenStreetMap credit sits. The
+     explicit width stops the floor widening the frame through its ratio. */
+  inline-size: 100%;
+  min-block-size: 280px;
   max-block-size: min(70svh, 720px);
   overflow: hidden;
   border-block: 1px solid var(--acme-color-border);

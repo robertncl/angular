@@ -9,7 +9,6 @@
 
 .region-map {
   block-size: 100%;
-  min-block-size: 280px;
 }
 
 /* Compound selectors so these beat leaflet.css regardless of load order. */

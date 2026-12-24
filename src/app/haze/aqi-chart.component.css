@@ -127,9 +127,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 4px 16px;
   color: var(--acme-color-text-muted);
   font-size: 0.75rem;
+}
+
+/* Swatch and words wrap as one, so a mark never parts from its label. */
+.chart__key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .key {
@@ -137,11 +144,6 @@
   inline-size: 20px;
   block-size: 0;
   border-block-start: 2px solid var(--acme-color-text);
-}
-
-.key--forecast,
-.key--peak {
-  margin-inline-start: 8px;
 }
 
 .key--forecast {
