@@ -80,6 +80,25 @@ describe('QuakeMapComponent', () => {
     expect(dots().length).toBe(1);
   });
 
+  it('keeps the drawn circles when a refresh brings the same events back', async () => {
+    const before = dots();
+    const target = host.querySelector('.quake-latest');
+    fixture.componentRef.setInput('quakes', quakes.map(q => ({ ...q, felt: 12 })));
+    fixture.componentRef.setInput('latest', { ...latest });
+    await fixture.whenStable();
+    expect(dots()).toEqual(before);
+    expect(dots().every((d, i) => d === before[i])).toBe(true);
+    expect(host.querySelector('.quake-latest')).toBe(target);
+  });
+
+  it('redraws when USGS revises a magnitude', async () => {
+    const before = dot('shallow').getAttribute('d');
+    fixture.componentRef.setInput('quakes', quakes.map(q => (q.id === 'shallow' ? { ...q, mag: 5.9 } : q)));
+    await fixture.whenStable();
+    expect(dot('shallow').getAttribute('d')).not.toBe(before);
+    expect(dot('intermediate').classList).toContain('is-selected');
+  });
+
   it('renders USGS place names as text, never as HTML', async () => {
     fixture.componentRef.setInput('quakes', [quake('x', { place: '<img src=x onerror=alert(1)>' })]);
     await fixture.whenStable();

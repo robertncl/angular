@@ -5,6 +5,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -53,6 +54,15 @@ export class QuakeMapComponent {
   protected readonly t = this.i18n.t;
   private readonly ready = signal(false);
 
+  /**
+   * The inputs as far as the map is concerned. The page polls every few
+   * minutes and usually gets the same events back as new objects; treating
+   * those as equal avoids redrawing hundreds of circles, closing an open
+   * tooltip and panning back to the selection.
+   */
+  private readonly drawnQuakes = computed(() => this.quakes(), { equal: sameQuakes });
+  private readonly drawnLatest = computed(() => this.latest(), { equal: sameQuake });
+
   private region?: RegionMap;
   private dotLayer?: L.LayerGroup;
   private latestLayer?: L.LayerGroup;
@@ -64,13 +74,20 @@ export class QuakeMapComponent {
     afterNextRender(() => this.initMap());
 
     effect(() => {
-      const quakes = this.quakes();
-      const latest = this.latest();
-      // The target's label follows the locale, so a language change redraws.
+      const quakes = this.drawnQuakes();
+      if (!this.ready()) return;
+      this.renderDots(quakes);
+      // Untracked: re-apply the highlight without redrawing on a new selection.
+      untracked(() => this.highlight(this.selectedId(), false));
+    });
+
+    effect(() => {
+      const latest = this.drawnLatest();
+      // The target's label follows the locale, so a language change redraws it.
       this.t();
       if (!this.ready()) return;
-      this.render(quakes, latest);
-      this.highlight(untracked(this.selectedId), false);
+      this.renderLatest(latest);
+      untracked(() => this.highlight(this.selectedId(), false));
     });
 
     effect(() => {
@@ -92,12 +109,9 @@ export class QuakeMapComponent {
     this.ready.set(true);
   }
 
-  private render(quakes: readonly Quake[], latest: Quake | null): void {
+  private renderDots(quakes: readonly Quake[]): void {
     this.dotLayer?.clearLayers();
-    this.latestLayer?.clearLayers();
     this.dots.clear();
-    this.latestMarker = undefined;
-    this.latestEl = undefined;
 
     // Tooltips are passed as functions: Leaflet builds each one when it opens,
     // not hundreds up front for circles nobody hovers.
@@ -119,6 +133,12 @@ export class QuakeMapComponent {
       dot.addTo(this.dotLayer!);
       this.dots.set(q.id, dot);
     }
+  }
+
+  private renderLatest(latest: Quake | null): void {
+    this.latestLayer?.clearLayers();
+    this.latestMarker = undefined;
+    this.latestEl = undefined;
 
     if (latest) {
       this.latestEl = this.epicentreMark(latest);
@@ -190,8 +210,28 @@ export class QuakeMapComponent {
       dot.getElement()?.classList.toggle('is-selected', selected);
       if (selected) dot.bringToFront();
     }
-    this.latestEl?.classList.toggle('is-selected', this.latest()?.id === id);
-    const target = id ? (this.dots.get(id)?.getLatLng() ?? (this.latest()?.id === id ? this.latestMarker?.getLatLng() : undefined)) : undefined;
+    this.latestEl?.classList.toggle('is-selected', this.drawnLatest()?.id === id);
+    const target = id ? (this.dots.get(id)?.getLatLng() ?? (this.drawnLatest()?.id === id ? this.latestMarker?.getLatLng() : undefined)) : undefined;
     if (pan && target && this.region) revealOnMap(this.region.map, target);
   }
+}
+
+/** Whether two quakes draw the same: position, size, colour and tooltip. */
+function sameQuake(a: Quake | null, b: Quake | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.id === b.id &&
+    a.mag === b.mag &&
+    a.depth === b.depth &&
+    a.sig === b.sig &&
+    a.lat === b.lat &&
+    a.lon === b.lon &&
+    a.time === b.time &&
+    a.place === b.place
+  );
+}
+
+function sameQuakes(a: readonly Quake[], b: readonly Quake[]): boolean {
+  return a.length === b.length && a.every((q, i) => sameQuake(q, b[i]));
 }
