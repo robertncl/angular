@@ -208,6 +208,18 @@
   font-weight: 600;
 }
 
+/* On the narrowest phones (320px, or zoomed in) let the chip's label wrap
+   and tighten the cells, so the table fits instead of widening the page. */
+@container (max-width: 359px) {
+  .table :is(thead, tbody) :is(th, td) {
+    padding-inline: var(--acme-space-1);
+  }
+
+  .badge {
+    white-space: normal;
+  }
+}
+
 /* --- Cities card ------------------------------------------------------- */
 
 .city-list,

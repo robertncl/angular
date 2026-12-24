@@ -28,6 +28,8 @@ const PAD = { top: 10, right: 10, bottom: 24, left: 38 };
 const MIN_TICK_GAP = 16;
 /** Narrowest day, in px, that fits a "Mon 19" label; below it the weekday stands alone. */
 const MIN_DAY_LABEL_WIDTH = 56;
+/** Room a weekday needs before the chart's right edge; the last day goes unlabelled without it. */
+const MIN_LAST_LABEL_WIDTH = 32;
 
 interface Band {
   id: AqiCategoryId;
@@ -122,7 +124,7 @@ export function buildChart(
   );
   const xTicks: Tick[] = points
     .filter(p => Number(hourOf.format(p.time)) === 0 && p.time > t0)
-    .map(p => ({ pos: x(p.time), label: dayLabel.format(p.time) }));
+    .map(p => ({ pos: x(p.time), label: width - x(p.time) < MIN_LAST_LABEL_WIDTH ? '' : dayLabel.format(p.time) }));
 
   const plot: PlotPoint[] = points.map(p => ({ ...p, x: x(p.time), y: p.usAqi == null ? null : y(p.usAqi) }));
   const lastPast = findLastIndex(plot, p => p.time <= now);

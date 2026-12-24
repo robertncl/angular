@@ -60,9 +60,9 @@
     <!-- Pointer-only extra; the daily outlook table below carries the same data for everyone. -->
     <p class="chart__readout" aria-hidden="true">{{ readout() || t().chartHint }}</p>
     <p class="chart__key">
-      <span class="key key--past" aria-hidden="true"></span> {{ t().chartKeyHistory }}
-      <span class="key key--forecast" aria-hidden="true"></span> {{ t().chartKeyForecast }}
-      <span class="key key--peak" aria-hidden="true"></span> {{ t().chartKeyPeak }}
+      <span class="chart__key-item"><span class="key key--past" aria-hidden="true"></span> {{ t().chartKeyHistory }}</span>
+      <span class="chart__key-item"><span class="key key--forecast" aria-hidden="true"></span> {{ t().chartKeyForecast }}</span>
+      <span class="chart__key-item"><span class="key key--peak" aria-hidden="true"></span> {{ t().chartKeyPeak }}</span>
     </p>
   } @else {
     <p class="chart__empty">{{ t().chartEmpty }}</p>
