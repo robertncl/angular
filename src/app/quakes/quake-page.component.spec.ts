@@ -8,7 +8,7 @@ import { Title } from '@angular/platform-browser';
 
 import { I18n } from '../i18n/i18n';
 import { USGS_EVENT_API } from './earthquake.service';
-import { QuakePageComponent } from './quake-page.component';
+import { LIST_STEP, QuakePageComponent } from './quake-page.component';
 import { collection, feature } from './quake-fixtures.testing';
 
 const DAY = 86_400_000;
@@ -126,6 +126,38 @@ describe('QuakePageComponent', () => {
     await select('#quake-magnitude', '6');
     expect(rows().length).toBe(2);
     expect(text('.overview__summary')).toContain('2 earthquakes of magnitude 6.0 or more');
+  });
+
+  it('lists a page of events at a time, and starts over when the filters change', async () => {
+    const total = 2 * LIST_STEP + 10;
+    const many = Array.from({ length: total }, (_, i) => feature(`q${i}`, { mag: 5.5, time: NOW - i * 3_600_000 }));
+    create();
+    // Focus only works on elements in the document.
+    document.body.appendChild(el);
+    try {
+      await load(many);
+      const more = () => el.querySelector<HTMLButtonElement>('.list-more button');
+      expect(rows().length).toBe(LIST_STEP);
+      expect(text('.list-card__summary')).toContain(`${total} earthquakes`);
+      expect(text('.list-more__count')).toBe(`Showing ${LIST_STEP} of ${total}`);
+      expect(more()!.textContent).toBe(`Show ${LIST_STEP} more`);
+
+      more()!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(2 * LIST_STEP);
+      expect(document.activeElement).toBe(rows()[LIST_STEP]);
+      expect(more()!.textContent).toBe('Show 10 more');
+
+      more()!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(total);
+      expect(more()).toBeNull();
+
+      await select('#quake-sort', 'strongest');
+      expect(rows().length).toBe(LIST_STEP);
+    } finally {
+      el.remove();
+    }
   });
 
   it('fetches a longer period on demand and keeps it in the URL', async () => {

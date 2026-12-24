@@ -187,6 +187,8 @@ export const zhHant: Messages = {
     sortNewest: '最新優先',
     sortStrongest: '最強優先',
     listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新優先' : '最強優先'}`,
+    showMore: n => `再顯示 ${n} 次`,
+    shownOf: (shown, total) => `已顯示 ${shown} / ${total} 次`,
     noneMatch: '沒有符合篩選條件的地震。',
     showing: (mag, place) => `正在顯示規模 ${mag} 地震，${place}。`,
 

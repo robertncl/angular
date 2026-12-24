@@ -329,6 +329,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.list-more {
+  display: grid;
+  gap: var(--acme-space-2);
+  justify-items: center;
+}
+
+.list-more__count {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .quake-list__empty {
   grid-column: 1 / -1;
   padding-block: var(--acme-space-3);

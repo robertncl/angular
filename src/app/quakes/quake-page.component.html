@@ -245,8 +245,8 @@
       </div>
 
       @if (quakes().length || !loading()) {
-        <ul class="quake-list" role="list" aria-labelledby="quakes-heading" [attr.aria-busy]="loading()">
-          @for (q of sorted(); track q.id) {
+        <ul #list class="quake-list" role="list" aria-labelledby="quakes-heading" [attr.aria-busy]="loading()">
+          @for (q of listed(); track q.id) {
             @let depth = depthOf(q);
             <li>
               <button type="button" class="quake-row" [attr.aria-current]="q.id === selectedId() ? 'true' : null" (click)="select(q.id)">
@@ -270,6 +270,12 @@
             <li class="quake-list__empty">{{ t().quakes.noneMatch }}</li>
           }
         </ul>
+        @if (nextCount()) {
+          <div class="list-more">
+            <p class="list-more__count">{{ t().quakes.shownOf(listed().length, sorted().length) }}</p>
+            <button type="button" class="button button--secondary" (click)="showMore()">{{ t().quakes.showMore(nextCount()) }}</button>
+          </div>
+        }
       } @else {
         <div class="skeleton-list" aria-hidden="true">
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {

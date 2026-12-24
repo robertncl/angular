@@ -189,6 +189,8 @@ export const id: Messages = {
     sortNewest: 'Terbaru dulu',
     sortStrongest: 'Terkuat dulu',
     listSummary: (n, order) => `${n} gempa, ${order === 'newest' ? 'terbaru dulu' : 'terkuat dulu'}`,
+    showMore: n => `Tampilkan ${n} lagi`,
+    shownOf: (shown, total) => `Menampilkan ${shown} dari ${total}`,
     noneMatch: 'Tidak ada gempa yang cocok dengan filter ini.',
     showing: (mag, place) => `Menampilkan magnitudo ${mag}, ${place}.`,
 

@@ -189,6 +189,8 @@ export const ms: Messages = {
     sortNewest: 'Terbaharu dahulu',
     sortStrongest: 'Paling kuat dahulu',
     listSummary: (n, order) => `${n} gempa bumi, ${order === 'newest' ? 'terbaharu dahulu' : 'paling kuat dahulu'}`,
+    showMore: n => `Tunjukkan ${n} lagi`,
+    shownOf: (shown, total) => `Menunjukkan ${shown} daripada ${total}`,
     noneMatch: 'Tiada gempa bumi yang sepadan dengan penapis ini.',
     showing: (mag, place) => `Menunjukkan magnitud ${mag}, ${place}.`,
 

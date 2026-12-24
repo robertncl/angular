@@ -189,6 +189,8 @@ export const fil: Messages = {
     sortNewest: 'Pinakabago muna',
     sortStrongest: 'Pinakamalakas muna',
     listSummary: (n, order) => `${n} lindol, ${order === 'newest' ? 'pinakabago muna' : 'pinakamalakas muna'}`,
+    showMore: n => `Magpakita pa ng ${n}`,
+    shownOf: (shown, total) => `Ipinapakita ang ${shown} sa ${total}`,
     noneMatch: 'Walang lindol na tugma sa filter na ito.',
     showing: (mag, place) => `Ipinapakita ang magnitude ${mag}, ${place}.`,
 

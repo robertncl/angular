@@ -189,6 +189,8 @@ export const vi: Messages = {
     sortNewest: 'Mới nhất trước',
     sortStrongest: 'Mạnh nhất trước',
     listSummary: (n, order) => `${n} trận động đất, ${order === 'newest' ? 'mới nhất trước' : 'mạnh nhất trước'}`,
+    showMore: n => `Hiển thị thêm ${n}`,
+    shownOf: (shown, total) => `Đang hiển thị ${shown} trên ${total}`,
     noneMatch: 'Không có trận động đất nào khớp với bộ lọc này.',
     showing: (mag, place) => `Đang hiển thị độ lớn ${mag}, ${place}.`,
 

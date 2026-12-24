@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
@@ -30,6 +31,9 @@ const TICK_MS = 30 * 1000;
 /** Raising the magnitude floor within a period: these steps, above the period's own. */
 const MAGNITUDE_STEPS = [5, 6, 7];
 
+/** Rows the list starts with, and adds per "show more". A year runs to hundreds. */
+export const LIST_STEP = 50;
+
 type EventsState = { status: 'loading' } | { status: 'ready'; quakes: Quake[] } | { status: 'error'; error: QuakeError };
 
 @Component({
@@ -48,6 +52,8 @@ export class QuakePageComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly t = this.i18n.t;
   private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly injector = inject(Injector);
   private readonly topbar = viewChild.required(SiteHeaderComponent, { read: ElementRef });
 
   protected readonly periods = PERIOD_ORDER;
@@ -90,6 +96,10 @@ export class QuakePageComponent {
     return this.quakes().filter(q => (q.mag ?? 0) >= floor);
   });
   protected readonly sorted = computed(() => sortQuakes(this.visible(), this.sortOrder()));
+  private readonly listLimit = signal(LIST_STEP);
+  /** The rows on the page; the map and the counts always cover every match. */
+  protected readonly listed = computed(() => this.sorted().slice(0, this.listLimit()));
+  protected readonly nextCount = computed(() => Math.min(LIST_STEP, this.sorted().length - this.listed().length));
   protected readonly strongest = computed(() => strongest(this.visible()));
 
   private readonly byId = computed(() => {
@@ -154,6 +164,7 @@ export class QuakePageComponent {
     const value = (event.target as HTMLSelectElement).value as QuakePeriod;
     if (!PERIOD_ORDER.includes(value)) return;
     this.period.set(value);
+    this.listLimit.set(LIST_STEP);
     // A floor at or below the new period's own minimum is just the default.
     const floor = this.minMagnitude();
     if (floor != null && floor <= PERIODS[value].minMagnitude) this.minMagnitude.set(null);
@@ -164,10 +175,22 @@ export class QuakePageComponent {
   protected setMinMagnitude(event: Event): void {
     const value = Number((event.target as HTMLSelectElement).value);
     this.minMagnitude.set(Number.isFinite(value) && value > this.baseMagnitude() ? value : null);
+    this.listLimit.set(LIST_STEP);
   }
 
   protected setSort(event: Event): void {
     this.sortOrder.set((event.target as HTMLSelectElement).value === 'strongest' ? 'strongest' : 'newest');
+    this.listLimit.set(LIST_STEP);
+  }
+
+  /** Add rows and move focus to the first new one, so keyboard and screen-reader users carry on from there. */
+  protected showMore(): void {
+    const first = this.listed().length;
+    this.listLimit.update(n => n + LIST_STEP);
+    afterNextRender(
+      () => this.list()?.nativeElement.querySelectorAll<HTMLElement>('.quake-row')[first]?.focus({ preventScroll: true }),
+      { injector: this.injector }
+    );
   }
 
   protected select(id: string, reveal = true): void {
