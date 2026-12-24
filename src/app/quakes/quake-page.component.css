@@ -351,6 +351,48 @@
   block-size: 60px;
 }
 
+/* Sized to what replaces them; phones wrap the text to more lines. */
+.skeleton--meta {
+  block-size: 1lh;
+  max-inline-size: 60ch;
+}
+
+.skeleton--button {
+  block-size: 2.5rem;
+  inline-size: 148px;
+}
+
+.skeleton--summary {
+  block-size: 2lh;
+}
+
+@container (max-width: 600px) {
+  .skeleton--meta {
+    block-size: 2lh;
+  }
+
+  .skeleton--summary {
+    block-size: 4lh;
+  }
+}
+
+.detail__loading {
+  display: grid;
+  gap: var(--acme-space-5);
+}
+
+.skeleton--title {
+  block-size: 56px;
+}
+
+.skeleton--hero {
+  block-size: 126px;
+}
+
+.skeleton--metrics {
+  block-size: 300px;
+}
+
 @media (forced-colors: active) {
   .quake-row {
     border-color: CanvasText;

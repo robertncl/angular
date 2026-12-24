@@ -49,7 +49,10 @@
   color: var(--acme-color-text-subtle);
 }
 
+/* Room for two digits from the start, so the legend wraps the same way
+   before and after the counts load. */
 .legend__count {
+  min-inline-size: 2ch;
   font-weight: 600;
 }
 
@@ -331,6 +334,18 @@
 .detail__loading {
   display: grid;
   gap: var(--acme-space-4);
+}
+
+/* One line of text; phones wrap it to two. */
+.skeleton--worst {
+  block-size: 1lh;
+  max-inline-size: 60ch;
+}
+
+@container (max-width: 600px) {
+  .skeleton--worst {
+    block-size: 2lh;
+  }
 }
 
 .skeleton--kicker {
