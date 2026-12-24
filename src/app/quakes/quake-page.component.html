@@ -56,7 +56,10 @@
         </button>
       </div>
     } @else if (!latestLoaded()) {
-      <h2 id="overview-title" class="overview__headline">{{ t().quakes.loading }}</h2>
+      <h2 id="overview-title" class="overview__headline overview__headline--loading">{{ t().quakes.loading }}</h2>
+      <!-- Hold the space of the date line and button above, so the page doesn't jump when they arrive. -->
+      <div class="skeleton skeleton--meta" aria-hidden="true"></div>
+      <div class="skeleton skeleton--button" aria-hidden="true"></div>
     } @else if (latestFailed()) {
       <h2 id="overview-title" class="overview__headline">{{ t().quakes.latestUnavailable }}</h2>
     } @else {
@@ -72,6 +75,8 @@
           ({{ when(s.time) }}).
         }
       </p>
+    } @else {
+      <div class="overview__summary" aria-hidden="true"><div class="skeleton skeleton--summary"></div></div>
     }
   </section>
 
@@ -202,6 +207,13 @@
             <a [href]="q.url" rel="noopener noreferrer" target="_blank">{{ t().quakes.usgsLink }}</a>
           }
           <p class="quake-detail__note">{{ t().quakes.placeNote }}</p>
+        </div>
+      } @else if (!latestLoaded()) {
+        <h2 id="detail-title" class="visually-hidden">{{ t().quakes.detailKicker }}</h2>
+        <div class="detail__loading" aria-hidden="true">
+          <div class="skeleton skeleton--title"></div>
+          <div class="skeleton skeleton--hero"></div>
+          <div class="skeleton skeleton--metrics"></div>
         </div>
       } @else {
         <h2 id="detail-title" class="visually-hidden">{{ t().quakes.detailKicker }}</h2>

@@ -139,6 +139,13 @@
   margin-inline-start: auto;
 }
 
+@media (min-width: 360px) and (max-width: 600px) {
+  .topbar__actions {
+    flex-wrap: nowrap;
+    inline-size: 100%;
+  }
+}
+
 /* The language picker sits beside the page's own actions, labelled for
    screen readers only. Sized to the chosen language, so the actions fit one
    row on a phone. */

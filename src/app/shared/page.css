@@ -23,6 +23,17 @@
   color: var(--acme-color-text-subtle);
 }
 
+/* On phones the status shares its row with the language picker and Refresh;
+   wrap its text rather than pushing Refresh onto a row of its own. */
+@media (min-width: 360px) and (max-width: 600px) {
+  .updated {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    line-height: var(--acme-leading-snug);
+    text-align: end;
+  }
+}
+
 @media (max-width: 480px) {
   .updated__checked {
     display: none;
@@ -74,6 +85,11 @@
   font-size: clamp(30px, 3.4cqi, 48px);
   line-height: 1.12;
   letter-spacing: var(--acme-tracking-tight);
+}
+
+/* Loaded headlines usually take two lines; hold that while loading. */
+.overview__headline--loading {
+  min-block-size: 2lh;
 }
 
 /* --- Layout ------------------------------------------------------------ */

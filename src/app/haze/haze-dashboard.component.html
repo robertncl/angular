@@ -89,7 +89,10 @@
         }
       </div>
     } @else if (loading()) {
-      <h2 id="overview-title" class="overview__headline">{{ t().loadingOverview(cityCount) }}</h2>
+      <h2 id="overview-title" class="overview__headline overview__headline--loading">{{ t().loadingOverview(cityCount) }}</h2>
+      <!-- Hold the space of the line and bar above, so the page doesn't jump when they arrive. -->
+      <div class="overview__worst skeleton skeleton--worst" aria-hidden="true"></div>
+      <div class="distribution skeleton" aria-hidden="true"></div>
     } @else {
       <h2 id="overview-title" class="overview__headline">{{ t().readingsUnavailable }}</h2>
     }
@@ -102,6 +105,8 @@
           <span class="legend__range">{{ c.range }}</span>
           @if (readings().length) {
             <span class="legend__count">{{ overview().counts.get(c.id) }}<span class="visually-hidden">{{ t().cityCount(overview().counts.get(c.id) ?? 0) }}</span></span>
+          } @else if (loading()) {
+            <span class="legend__count" aria-hidden="true"></span>
           }
         </li>
       }
