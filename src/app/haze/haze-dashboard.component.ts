@@ -176,7 +176,10 @@ export class HazeDashboardComponent implements OnInit {
     this.outlookRequests
       .pipe(
         switchMap(({ city, force }) => {
-          this.outlookState.set({ status: 'loading' });
+          // A refresh of the city already on screen keeps its chart until the
+          // new one arrives; the skeleton is shorter, so the page would jump.
+          const shown = this.outlookState();
+          if (shown.status !== 'ready' || shown.outlook.cityId !== city.id) this.outlookState.set({ status: 'loading' });
           return this.airQuality.getOutlook(city, force).pipe(
             map((outlook): OutlookState => ({ status: 'ready', outlook })),
             catchError((error: AirQualityError) => of<OutlookState>({ status: 'error', error }))
