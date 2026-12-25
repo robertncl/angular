@@ -51,7 +51,8 @@
     @if (readings().length) {
       {{ overview().headline }}
     } @else if (loading()) {
-      {{ t().loadingOverview(cityCount) }}
+      <!-- One line on phones, like most headlines that replace it, so the page doesn't jump. -->
+      {{ compact() ? t().loadingReadings : t().loadingOverview(cityCount) }}
     } @else {
       {{ t().readingsUnavailable }}
     }
@@ -65,7 +66,7 @@
       @if (updatedAt(); as at) {
         · {{ t().checked(localTime(at)) }}
       }
-    } @else if (loading()) {
+    } @else if (loading() && !compact()) {
       {{ t().loadingReadings }}
     }
   </p>
@@ -94,6 +95,16 @@
           </li>
         }
       </ul>
+    </div>
+  } @else if (loading()) {
+    <!-- Hold the space of the bar and legend, so the page doesn't jump when they arrive. -->
+    <div class="overview__bands" aria-hidden="true">
+      <div class="distribution skeleton"></div>
+      <div class="legend">
+        @for (i of compact() ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="skeleton skeleton--legend"></div>
+        }
+      </div>
     </div>
   }
 </ng-template>
@@ -375,6 +386,8 @@
               <button type="button" class="link-button" (click)="select(w.city.id)">{{ cityName(w.city) }}, {{ country(w.city) }}</button>
               · US AQI {{ aqi(w.usAqi) }}
             </p>
+          } @else if (loading()) {
+            <div class="overview__worst" aria-hidden="true"><div class="skeleton skeleton--worst"></div></div>
           }
         </div>
         <div class="page-head__actions">
@@ -434,6 +447,8 @@
           <h2 id="cities-heading" class="heading-2">{{ t().citiesHeading }}</h2>
           @if (readings().length) {
             <p class="ui muted" aria-live="polite">{{ listSummary() }}</p>
+          } @else if (loading()) {
+            <div class="ui" aria-hidden="true"><div class="skeleton skeleton--summary"></div></div>
           }
         </div>
         <ng-container *ngTemplateOutlet="filters" />

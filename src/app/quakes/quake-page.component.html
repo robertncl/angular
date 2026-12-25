@@ -27,7 +27,9 @@
       · {{ t().quakes.depth }} {{ depthText(q) }}
     </p>
   } @else if (!latestLoaded()) {
-    <h1 id="overview-title" class="heading-1">{{ t().quakes.loading }}</h1>
+    <h1 id="overview-title" class="heading-1 latest__title latest__title--loading">{{ t().quakes.loading }}</h1>
+    <!-- Hold the space of the date line, so the page doesn't jump when it arrives. -->
+    <div class="latest__meta" aria-hidden="true"><div class="skeleton skeleton--meta"></div></div>
   } @else if (latestFailed()) {
     <h1 id="overview-title" class="heading-1">{{ t().quakes.latestUnavailable }}</h1>
   } @else {
@@ -154,6 +156,19 @@
   </div>
 </ng-template>
 
+<ng-template #detailLoading>
+  <div class="detail-loading" aria-hidden="true">
+    <div class="skeleton skeleton--title"></div>
+    <div class="skeleton skeleton--hero"></div>
+    <div class="skeleton skeleton--facts"></div>
+  </div>
+</ng-template>
+
+<ng-template #showMoreRows>
+  <button type="button" class="button button--secondary button--sm show-more" (click)="showMore()">{{ t().quakes.showMore(nextCount()) }}</button>
+  <p class="list-more__count">{{ t().quakes.shownOf(listed().length, sorted().length) }}</p>
+</ng-template>
+
 <ng-template #about>
   <section class="about" aria-labelledby="about-heading">
     <div class="about__text">
@@ -188,6 +203,8 @@
         </div>
         @if (latest(); as q) {
           <button type="button" class="button button--secondary see-details" (click)="select(q.id)">{{ t().quakes.seeDetails }}</button>
+        } @else if (!latestLoaded()) {
+          <div class="skeleton skeleton--button" aria-hidden="true"></div>
         }
       </div>
 
@@ -199,8 +216,8 @@
       @if (view() === 'list') {
         <section id="quakes-panel-list" role="tabpanel" aria-labelledby="quakes-tab-list">
           @if (quakes().length || !loading()) {
-            <ul class="list list--ruled quake-list" role="list" [attr.aria-label]="t().quakes.listHeading" [attr.aria-busy]="loading()">
-              @for (q of sorted(); track q.id) {
+            <ul #list class="list list--ruled quake-list" role="list" [attr.aria-label]="t().quakes.listHeading" [attr.aria-busy]="loading()">
+              @for (q of listed(); track q.id) {
                 <li>
                   <button type="button" class="list__row quake-row" (click)="select(q.id)">
                     <span class="list__body">
@@ -217,6 +234,9 @@
                 <li class="empty">{{ t().quakes.noneMatch }}</li>
               }
             </ul>
+            @if (nextCount()) {
+              <div class="list-more"><ng-container *ngTemplateOutlet="showMoreRows" /></div>
+            }
           } @else {
             <ng-container *ngTemplateOutlet="listLoading" />
           }
@@ -260,6 +280,9 @@
           <h1 id="detail-title" class="heading-1" tabindex="-1">
             {{ loading() || !latestLoaded() ? t().quakes.loading : t().quakes.latestUnavailable }}
           </h1>
+          @if (loading() || !latestLoaded()) {
+            <ng-container *ngTemplateOutlet="detailLoading" />
+          }
         }
       </div>
     }
@@ -318,7 +341,11 @@
             <ng-container *ngTemplateOutlet="facts; context: { $implicit: q }" />
           } @else {
             <h2 id="detail-title" class="visually-hidden">{{ t().quakes.detailKicker }}</h2>
-            <p class="ui muted detail__empty">{{ t().quakes.selectPrompt }}</p>
+            @if (loading() || !latestLoaded()) {
+              <ng-container *ngTemplateOutlet="detailLoading" />
+            } @else {
+              <p class="ui muted detail__empty">{{ t().quakes.selectPrompt }}</p>
+            }
           }
         </div>
       </section>
@@ -337,6 +364,8 @@
                 ({{ day(s.time) }}).
               }
             </p>
+          } @else {
+            <div class="ui" aria-hidden="true"><div class="skeleton skeleton--summary"></div></div>
           }
         </div>
         <div class="filters">
@@ -368,8 +397,8 @@
                   <th scope="col" class="num">{{ t().quakes.feltBy }}</th>
                 </tr>
               </thead>
-              <tbody>
-                @for (q of tableRows(); track q.id) {
+              <tbody #list>
+                @for (q of listed(); track q.id) {
                   <tr class="quake-row" [class.is-selected]="q.id === selectedId()">
                     <td class="num quake-row__mag">{{ magnitude(q.mag) }}</td>
                     <th scope="row">
@@ -402,12 +431,8 @@
               </tbody>
             </table>
           </div>
-          @if (sorted().length > firstRows) {
-            <div class="card__footer">
-              <button type="button" class="button button--secondary button--sm show-all" (click)="showAll.set(!showAll())">
-                {{ showAll() ? t().showFirst(firstRows) : t().quakes.showAll(sorted().length) }}
-              </button>
-            </div>
+          @if (nextCount()) {
+            <div class="card__footer list-more"><ng-container *ngTemplateOutlet="showMoreRows" /></div>
           }
         </div>
       } @else {

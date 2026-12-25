@@ -44,6 +44,8 @@
 }
 
 .updated {
+  /* Holds its line until there's something to say. */
+  min-block-size: 1lh;
   color: var(--acme-color-text-muted);
   font-size: var(--acme-text-sm);
 }

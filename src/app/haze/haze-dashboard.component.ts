@@ -209,7 +209,10 @@ export class HazeDashboardComponent implements OnInit {
     this.outlookRequests
       .pipe(
         switchMap(({ city, force }) => {
-          this.outlookState.set({ status: 'loading' });
+          // A refresh of the city already on screen keeps its chart until the
+          // new one arrives; the skeleton is shorter, so the page would jump.
+          const shown = this.outlookState();
+          if (shown.status !== 'ready' || shown.outlook.cityId !== city.id) this.outlookState.set({ status: 'loading' });
           return this.airQuality.getOutlook(city, force).pipe(
             map((outlook): OutlookState => ({ status: 'ready', outlook })),
             catchError((error: AirQualityError) => of<OutlookState>({ status: 'error', error }))
@@ -440,7 +443,8 @@ export class HazeDashboardComponent implements OnInit {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     // The sticky top bar covers the top of the viewport, so "in view" starts below it.
-    const covered = this.topbar().nativeElement.getBoundingClientRect().bottom;
+    // On phones the bar scrolls away; the window's own top edge is then the limit.
+    const covered = Math.max(0, this.topbar().nativeElement.getBoundingClientRect().bottom);
     if (rect.top >= covered && rect.top < window.innerHeight * 0.5) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });

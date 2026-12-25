@@ -113,6 +113,42 @@
   --pager: var(--acme-red-600);
 }
 
+/* --- Loading: sized to what arrives, so the page doesn't jump --------------- */
+
+.latest__title--loading {
+  min-block-size: 2lh;
+}
+
+.skeleton--meta {
+  block-size: 1lh;
+  max-inline-size: 60ch;
+}
+
+.skeleton--summary {
+  block-size: 2lh;
+}
+
+.skeleton--button {
+  block-size: 3rem;
+}
+
+.detail-loading {
+  display: grid;
+  gap: var(--acme-space-5);
+}
+
+.skeleton--title {
+  block-size: 4rem;
+}
+
+.skeleton--hero {
+  block-size: 5.75rem;
+}
+
+.skeleton--facts {
+  block-size: 18rem;
+}
+
 /* --- Table and list -------------------------------------------------------- */
 
 .list-section__text {
@@ -164,7 +200,29 @@
   contain-intrinsic-size: auto 65px;
 }
 
+.list-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acme-space-2) var(--acme-space-4);
+}
+
+.list-more__count {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 639.98px) {
+  .list-more {
+    justify-content: space-between;
+    padding: var(--acme-space-4) var(--page-end) var(--acme-space-4) var(--page-start);
+  }
+
+  .skeleton--meta {
+    block-size: 2lh;
+  }
+
   .latest__title {
     max-inline-size: none;
   }

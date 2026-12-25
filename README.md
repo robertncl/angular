@@ -35,7 +35,8 @@ the URL (`/?city=pekanbaru`) and remembered in `localStorage`.
 
 The earthquake page refreshes every 5 minutes while visible (USGS caches responses for a minute), and keeps its
 period and selected event in the URL (`/earthquakes?period=decade&event=us6000ucij`). The page is a record, not a
-warning service; it says so and points to BMKG, PHIVOLCS, MetMalaysia and TMD.
+warning service; it says so and points to BMKG, PHIVOLCS, MetMalaysia and TMD. The table starts with 10 events and a
+phone's list with 50, and "show more" adds 50; the map and counts always cover every match.
 
 ## Code map
 
@@ -86,7 +87,8 @@ language on first visit, remembers a choice made in the top-bar picker, and swit
 Strings live in `src/app/i18n/messages/`. `en.ts` is the source and defines the `Messages` type, so a translation that
 misses a key or a parameter doesn't compile. Strings that take values are functions, which leaves word order and
 plurals to each language. English ships in the main bundle; each other language is its own lazy chunk (about 3 kB
-compressed), loaded by an app initializer before first render so there's no flash of English. Dates and numbers use
+compressed), loaded by an app initializer before first render so there's no flash of English (for at most 3 seconds: on a
+stalled connection the page starts in English and switches when the translation arrives). Dates and numbers use
 the language's locale (`8,4` and `1.466` in Indonesian). City names are translated where the script differs (both Chinese
 scripts, Thai) or a common exonym exists (Vietnamese); untranslated names fall back to English.
 

@@ -115,6 +115,13 @@ describe('SiteHeaderComponent', () => {
     await fixture.whenStable();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     expect(document.documentElement.style.getPropertyValue('--topbar-h')).toMatch(/^\d+px$/);
+
+    // Capacitor injects the status-bar inset, which the bar takes as padding.
+    const before = parseInt(document.documentElement.style.getPropertyValue('--topbar-h'), 10);
+    fixture.nativeElement.style.paddingBlockStart = '30px';
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(parseInt(document.documentElement.style.getPropertyValue('--topbar-h'), 10)).toBe(before + 30);
+
     fixture.destroy();
     expect(document.documentElement.style.getPropertyValue('--topbar-h')).toBe('');
   });

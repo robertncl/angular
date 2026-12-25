@@ -91,6 +91,17 @@ describe('buildChart', () => {
   });
 });
 
+describe('buildChart day labels', () => {
+  it('leaves the last day unlabelled when its name would run off the edge', () => {
+    const start = Date.UTC(2026, 9, 26, 12);
+    // 12:00 to 01:00 five days on: the last midnight is one hour from the edge.
+    const points = Array.from({ length: 5 * 24 - 10 }, (_, i) => ({ time: start + i * 3_600_000, usAqi: 60, pm25: 20 }));
+    const ticks = buildChart(points, 'UTC', start, 300)!.xTicks;
+    expect(ticks.at(-1)!.label).toBe('');
+    expect(ticks.slice(0, -1).every(t => t.label)).toBe(true);
+  });
+});
+
 describe('AqiChartComponent', () => {
   let fixture: ComponentFixture<AqiChartComponent>;
 

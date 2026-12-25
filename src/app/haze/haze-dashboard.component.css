@@ -157,6 +157,18 @@
   gap: var(--acme-space-4);
 }
 
+/* Each as tall as the text it stands in for. */
+.skeleton--worst,
+.skeleton--summary {
+  block-size: 1lh;
+  inline-size: min(100%, 40ch);
+}
+
+.skeleton--legend {
+  /* The band's name and its range. */
+  block-size: calc(1lh + var(--acme-text-xs) * 1.5);
+}
+
 .skeleton--title {
   block-size: 1.25rem;
   inline-size: 55%;
@@ -179,6 +191,10 @@
   .legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--acme-space-1) var(--acme-space-4);
+  }
+
+  .skeleton--legend {
+    block-size: 1lh;
   }
 
   .legend__range {

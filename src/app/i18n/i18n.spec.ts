@@ -1,8 +1,9 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi as vitest } from 'vitest';
 
 import { CITIES, CITY_BY_ID } from '../haze/cities';
-import { I18n, LANGUAGES, detectLanguage } from './i18n';
+import { FIRST_RENDER_WAIT_MS, I18n, LANGUAGES, detectLanguage } from './i18n';
 import { en, type Messages } from './messages/en';
 import { fil } from './messages/fil';
 import { id } from './messages/id';
@@ -89,6 +90,21 @@ describe('I18n', () => {
     localStorage.setItem('hazewatch.lang', 'th');
     await i18n.init();
     expect(i18n.lang()).toBe('th');
+  });
+
+  it('stops holding up the first render when a translation stalls', async () => {
+    vitest.useFakeTimers();
+    try {
+      vitest.spyOn(i18n, 'use').mockReturnValue(new Promise(() => {}));
+      let started = false;
+      void i18n.init().then(() => (started = true));
+      await vitest.advanceTimersByTimeAsync(FIRST_RENDER_WAIT_MS - 1);
+      expect(started).toBe(false);
+      await vitest.advanceTimersByTimeAsync(1);
+      expect(started).toBe(true);
+    } finally {
+      vitest.useRealTimers();
+    }
   });
 
   it('keeps the latest choice when two loads overlap', async () => {

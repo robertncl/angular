@@ -298,6 +298,32 @@ describe('HazeDashboardComponent', () => {
     expect(el.querySelector('app-aqi-chart')).toBeTruthy();
   });
 
+  it('keeps the chart on screen while a refresh loads, but not when the city changes', async () => {
+    await loadAll();
+    outlookRequest(city('singapore')).flush(hourly(164));
+    await fixture.whenStable();
+    const chart = el.querySelector('app-aqi-chart');
+
+    fixture.componentInstance.refresh();
+    await fixture.whenStable();
+    expect(el.querySelector('app-aqi-chart')).toBe(chart);
+    const { air, wind } = currentRequests();
+    air.flush(currentAir(CITIES));
+    wind.flush(currentWind(CITIES));
+    outlookRequest(city('singapore')).flush(hourly(120));
+    await fixture.whenStable();
+    expect(el.querySelector('app-aqi-chart')).toBe(chart);
+    expect(chart!.textContent).toContain('120');
+
+    rows()
+      .find(r => r.textContent!.includes('Pekanbaru'))!
+      .querySelector('button')!
+      .click();
+    await fixture.whenStable();
+    expect(el.querySelector('app-aqi-chart')).toBeNull();
+    outlookRequest(city('pekanbaru')).flush(hourly(178));
+  });
+
   it('labels the header with the data hour, not just the fetch time', async () => {
     await loadAll();
     outlookRequest(city('singapore')).flush(hourly(164));

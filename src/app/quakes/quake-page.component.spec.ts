@@ -9,7 +9,7 @@ import { Title } from '@angular/platform-browser';
 import { I18n } from '../i18n/i18n';
 import { Viewport } from '../shared/viewport';
 import { USGS_EVENT_API } from './earthquake.service';
-import { QuakePageComponent } from './quake-page.component';
+import { FIRST_ROWS, LIST_STEP, QuakePageComponent } from './quake-page.component';
 import { collection, feature } from './quake-fixtures.testing';
 
 const DAY = 86_400_000;
@@ -137,6 +137,38 @@ describe('QuakePageComponent', () => {
     expect(text('.overview__summary')).toContain('2 earthquakes of magnitude 6.0 or more');
   });
 
+  it('lists a page of events at a time, and starts over when the filters change', async () => {
+    const total = 2 * LIST_STEP + 10;
+    const many = Array.from({ length: total }, (_, i) => feature(`q${i}`, { mag: 5.5, time: NOW - i * 3_600_000 }));
+    create();
+    // Focus only works on elements in the document.
+    document.body.appendChild(el);
+    try {
+      await load(many);
+      const more = () => el.querySelector<HTMLButtonElement>('.show-more');
+      expect(rows().length).toBe(FIRST_ROWS);
+      expect(text('.overview__summary')).toContain(`${total} earthquakes`);
+      expect(text('.list-more__count')).toBe(`Showing ${FIRST_ROWS} of ${total}`);
+      expect(more()!.textContent).toBe(`Show ${LIST_STEP} more`);
+
+      more()!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(FIRST_ROWS + LIST_STEP);
+      expect(document.activeElement).toBe(rows()[FIRST_ROWS].querySelector('button'));
+      expect(more()!.textContent).toBe(`Show ${LIST_STEP} more`);
+
+      more()!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(total);
+      expect(more()).toBeNull();
+
+      await select('#quake-sort', 'strongest');
+      expect(rows().length).toBe(FIRST_ROWS);
+    } finally {
+      el.remove();
+    }
+  });
+
   it('fetches a longer period on demand and keeps it in the URL', async () => {
     create();
     await load();
@@ -168,20 +200,10 @@ describe('QuakePageComponent', () => {
     await fixture.whenStable();
     latestRequest().flush(collection(LATEST));
     await fixture.whenStable();
-    expect(text('.detail__empty')).not.toBe('');
+    expect(text('#detail-title')).not.toContain('Lospalos');
     eventsRequest().flush(collection(...YEAR));
     await fixture.whenStable();
     expect(text('#detail-title')).toBe('Banda Sea');
-  });
-
-  it('shows ten rows until asked for the rest', async () => {
-    create();
-    const many = Array.from({ length: 12 }, (_, i) => feature(`m${i}`, { time: NOW - i * DAY }));
-    await load(many);
-    expect(rows().length).toBe(10);
-    el.querySelector<HTMLButtonElement>('.show-all')!.click();
-    await fixture.whenStable();
-    expect(rows().length).toBe(12);
   });
 
   describe('on a phone', () => {
@@ -197,6 +219,16 @@ describe('QuakePageComponent', () => {
       eventsRequest().flush(collection(YEAR[2]));
       await fixture.whenStable();
       expect(location.urlChanges.at(-1)).toBe('replace: /earthquakes?period=decade');
+    });
+
+    it('lists a page of events at a time', async () => {
+      create('/earthquakes', true);
+      await load(Array.from({ length: LIST_STEP + 5 }, (_, i) => feature(`q${i}`, { time: NOW - i * DAY })));
+      expect(rows().length).toBe(LIST_STEP);
+      el.querySelector<HTMLButtonElement>('.show-more')!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(LIST_STEP + 5);
+      expect(el.querySelector('.show-more')).toBeNull();
     });
 
     it('opens a quake as its own screen, and Back returns to the list', async () => {

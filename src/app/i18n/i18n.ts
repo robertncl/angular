@@ -41,6 +41,12 @@ const LOADERS: Record<Exclude<LangCode, 'en'>, () => Promise<Messages>> = {
   fil: () => import('./messages/fil').then(m => m.fil)
 };
 
+/**
+ * Longest the first render waits for a translation. Normally it arrives in
+ * milliseconds; on a stalled connection English now beats a blank page.
+ */
+export const FIRST_RENDER_WAIT_MS = 3000;
+
 const STORAGE_KEY = 'hazewatch.lang';
 
 /**
@@ -76,9 +82,20 @@ export class I18n {
   readonly language = computed(() => BY_CODE.get(this.current()) as Language);
   readonly locale = computed(() => this.language().locale);
 
-  /** Run before first render (an app initializer) so the page never flashes English. */
+  /**
+   * Run before first render (an app initializer) so the page doesn't flash
+   * English. The wait is bounded: a translation that arrives later is swapped
+   * in place, as when switching language.
+   */
   init(): Promise<void> {
-    return this.use(this.savedLanguage() ?? detectLanguage(this.document.defaultView?.navigator.languages ?? []), false);
+    const loaded = this.use(this.savedLanguage() ?? detectLanguage(this.document.defaultView?.navigator.languages ?? []), false);
+    return new Promise(resolve => {
+      const timer = setTimeout(resolve, FIRST_RENDER_WAIT_MS);
+      void loaded.then(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
   }
 
   /**

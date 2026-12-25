@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
@@ -32,8 +33,11 @@ const REFRESH_MS = 5 * MINUTE_MS;
 const TICK_MS = 30 * 1000;
 /** Raising the magnitude floor within a period: these steps, above the period's own. */
 const MAGNITUDE_STEPS = [5, 6, 7];
-/** Table rows shown before "Show all". */
-const FIRST_ROWS = 10;
+
+/** Rows the table starts with, so the notes below it stay in reach. */
+export const FIRST_ROWS = 10;
+/** Rows a phone's list starts with, and "show more" adds. A year runs to hundreds. */
+export const LIST_STEP = 50;
 
 type EventsState = { status: 'loading' } | { status: 'ready'; quakes: Quake[] } | { status: 'error'; error: QuakeError };
 
@@ -57,6 +61,8 @@ export class QuakePageComponent {
   protected readonly detail = inject(DetailScreen);
   protected readonly compact = inject(Viewport).compact;
   private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly injector = inject(Injector);
   private readonly topbar = viewChild.required(SiteHeaderComponent, { read: ElementRef });
 
   protected readonly periods = PERIOD_ORDER;
@@ -68,10 +74,8 @@ export class QuakePageComponent {
   protected readonly sortOrder = signal<QuakeSort>('newest');
   /** The one the reader (or the link) asked for; `selected` falls back to the latest significant one. */
   protected readonly chosenId = signal<string | null>(null);
-  protected readonly showAll = signal(false);
   /** Phones show the list or the map, not both. */
   protected readonly view = signal('list');
-  protected readonly firstRows = FIRST_ROWS;
 
   protected readonly events = signal<EventsState>({ status: 'loading' });
   /** The last good list, kept on screen while a refresh or a period change loads. */
@@ -107,14 +111,19 @@ export class QuakePageComponent {
     return this.quakes().filter(q => (q.mag ?? 0) >= floor);
   });
   protected readonly sorted = computed(() => sortQuakes(this.visible(), this.sortOrder()));
-  protected readonly tableRows = computed(() => (this.showAll() ? this.sorted() : this.sorted().slice(0, FIRST_ROWS)));
   protected readonly viewTabs = computed(() => [
-    { id: 'list', label: this.t().views.list, count: this.sorted().length },
+    { id: 'list', label: this.t().views.list, count: this.loading() && !this.quakes().length ? undefined : this.sorted().length },
     { id: 'map', label: this.t().views.map }
   ]);
   protected readonly backLink = computed<BackLink | null>(() =>
     this.detail.open() ? { title: this.t().quakes.listHeading, label: this.t().quakes.backToList } : null
   );
+  /** Rows added by "show more" since the filters last changed. */
+  private readonly added = signal(0);
+  private readonly listLimit = computed(() => (this.compact() ? LIST_STEP : FIRST_ROWS) + this.added());
+  /** The rows on the page; the map and the counts always cover every match. */
+  protected readonly listed = computed(() => this.sorted().slice(0, this.listLimit()));
+  protected readonly nextCount = computed(() => Math.min(LIST_STEP, this.sorted().length - this.listed().length));
   protected readonly strongest = computed(() => strongest(this.visible()));
 
   private readonly byId = computed(() => {
@@ -196,6 +205,7 @@ export class QuakePageComponent {
     const value = (event.target as HTMLSelectElement).value as QuakePeriod;
     if (!PERIOD_ORDER.includes(value)) return;
     this.period.set(value);
+    this.added.set(0);
     // A floor at or below the new period's own minimum is just the default.
     const floor = this.minMagnitude();
     if (floor != null && floor <= PERIODS[value].minMagnitude) this.minMagnitude.set(null);
@@ -206,10 +216,25 @@ export class QuakePageComponent {
   protected setMinMagnitude(event: Event): void {
     const value = Number((event.target as HTMLSelectElement).value);
     this.minMagnitude.set(Number.isFinite(value) && value > this.baseMagnitude() ? value : null);
+    this.added.set(0);
   }
 
   protected setSort(event: Event): void {
     this.sortOrder.set((event.target as HTMLSelectElement).value === 'strongest' ? 'strongest' : 'newest');
+    this.added.set(0);
+  }
+
+  /** Add rows and move focus to the first new one, so keyboard and screen-reader users carry on from there. */
+  protected showMore(): void {
+    const first = this.listed().length;
+    this.added.update(n => n + LIST_STEP);
+    afterNextRender(
+      () => {
+        const row = this.list()?.nativeElement.querySelectorAll<HTMLElement>('.quake-row')[first];
+        (row?.querySelector('button') ?? row)?.focus({ preventScroll: true });
+      },
+      { injector: this.injector }
+    );
   }
 
   protected select(id: string, reveal = true): void {
@@ -394,7 +419,8 @@ export class QuakePageComponent {
     const el = this.detailPanel()?.nativeElement;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const covered = (this.topbar().nativeElement as HTMLElement).getBoundingClientRect().bottom;
+    // On phones the bar scrolls away; the window's own top edge is then the limit.
+    const covered = Math.max(0, (this.topbar().nativeElement as HTMLElement).getBoundingClientRect().bottom);
     if (rect.top >= covered && rect.top < window.innerHeight * 0.5) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });

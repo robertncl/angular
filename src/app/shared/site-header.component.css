@@ -11,6 +11,24 @@
   background: var(--acme-color-canvas);
 }
 
+/* In a short window, such as a phone held sideways, the bar scrolls away with
+   the page. A strip stays behind the Android status bar, whose icons would
+   otherwise sit on the content. */
+@media (max-height: 500px) {
+  :host {
+    position: relative;
+  }
+
+  :host::before {
+    content: '';
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--safe-top);
+    background: var(--acme-color-canvas);
+  }
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
