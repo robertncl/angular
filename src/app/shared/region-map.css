@@ -9,7 +9,6 @@
 
 .region-map {
   block-size: 100%;
-  min-block-size: 280px;
 }
 
 /* Compound selectors so these beat leaflet.css regardless of load order. */
@@ -21,24 +20,6 @@
 
 .region-map.leaflet-container a {
   color: var(--acme-color-link);
-}
-
-/* --- Tiles ------------------------------------------------------------- */
-
-/* Greyscale base map, so the only colour on it is the data. Markers sit in
-   separate panes and keep their fills. */
-.region-map .leaflet-tile-pane {
-  filter: grayscale(1);
-}
-
-/* The map uses fractional zoom, so tiles are drawn scaled. leaflet.css hides
-   the resulting edge seams with mix-blend-mode: plus-lighter, but where the
-   scaled edges overlap that adds up to a bright hairline. Blend normally and
-   overlap each tile by a pixel instead; the 0.4% stretch is invisible. */
-.region-map .leaflet-tile-container img.leaflet-tile {
-  mix-blend-mode: normal;
-  inline-size: 257px !important;
-  block-size: 257px !important;
 }
 
 /* --- Leaflet chrome ---------------------------------------------------- */

@@ -2,24 +2,16 @@
   display: block;
 }
 
-/* Opens on a hairline inside the detail card. */
 .chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-4);
   margin: 0;
-  padding-block-start: var(--acme-space-5);
-  border-block-start: 1px solid var(--acme-color-border);
 }
 
 .chart__caption {
   display: grid;
-  gap: 4px;
-  margin-block-end: 12px;
-}
-
-.chart__title {
-  font-size: var(--acme-text-md);
-  font-weight: 600;
-  line-height: var(--acme-leading-snug);
-  letter-spacing: var(--acme-tracking-snug);
+  gap: var(--acme-space-1);
 }
 
 .chart__summary {
@@ -27,7 +19,9 @@
   font-size: var(--acme-text-sm);
 }
 
+/* Its height is set with the chart's, so nothing moves while it measures its width. */
 .chart__frame {
+  position: relative;
   inline-size: 100%;
 }
 
@@ -37,15 +31,20 @@
   /* Horizontal drags scrub the chart; vertical swipes still scroll the page. */
   touch-action: pan-y;
   overflow: visible;
+  cursor: crosshair;
+}
+
+.hit {
+  fill: transparent;
 }
 
 .band {
   fill: var(--cat);
-  opacity: var(--chart-band-opacity);
+  stroke: var(--acme-color-border-strong);
+  stroke-width: 1;
 }
 
-.grid__y,
-.grid__x {
+.grid__line {
   stroke: var(--acme-color-border);
   stroke-width: 1;
 }
@@ -53,7 +52,6 @@
 .tick {
   fill: var(--acme-color-text-subtle);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 
 .tick--y {
@@ -61,12 +59,12 @@
   dominant-baseline: middle;
 }
 
+/* Context in Graphite; the forecast peak is the only highlight. */
 .line {
   fill: none;
-  stroke: var(--acme-color-text);
+  stroke: var(--acme-color-data);
   stroke-width: 2;
   stroke-linejoin: round;
-  stroke-linecap: round;
 }
 
 .line--forecast {
@@ -74,18 +72,24 @@
 }
 
 .now {
-  stroke: var(--acme-color-text-muted);
+  stroke: var(--acme-color-border-strong);
   stroke-width: 1;
-  stroke-dasharray: 4 3;
+}
+
+/* White halos keep the labels legible over the lines. */
+.now__label,
+.peak__label {
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--acme-color-surface-raised);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .now__label {
   fill: var(--acme-color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
 }
 
-/* The one takeaway: a 12px Blue dot with a white ring, labelled directly. */
 .peak {
   fill: var(--acme-color-data-highlight);
   stroke: var(--acme-color-canvas);
@@ -93,19 +97,12 @@
 }
 
 .peak__label {
-  fill: var(--acme-color-data-highlight);
-  font-size: 12px;
+  fill: var(--acme-color-link);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  /* A white halo keeps the label legible over the line and bands. */
-  paint-order: stroke;
-  stroke: var(--acme-color-canvas);
-  stroke-width: 4px;
-  stroke-linejoin: round;
 }
 
 .cursor {
-  stroke: var(--acme-color-text-muted);
+  stroke: var(--acme-color-text);
   stroke-width: 1;
 }
 
@@ -115,33 +112,34 @@
   stroke-width: 2;
 }
 
-.chart__readout {
-  min-block-size: 1.5em;
-  margin-block: 8px 2px;
-  color: var(--acme-color-text-muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+.chart__tip {
+  position: absolute;
+  inset-block-end: 56px;
+  padding: var(--acme-space-1) var(--acme-space-2);
+  border: 1px solid var(--acme-color-border-control);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface-raised);
+  box-shadow: var(--acme-shadow-md);
+  font-size: var(--acme-text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart__tip strong {
+  font-weight: 600;
 }
 
 .chart__key {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+  gap: var(--acme-space-2) var(--acme-space-5);
   color: var(--acme-color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--acme-text-xs);
 }
 
 .key {
-  display: inline-block;
   inline-size: 20px;
-  block-size: 0;
-  border-block-start: 2px solid var(--acme-color-text);
-}
-
-.key--forecast,
-.key--peak {
-  margin-inline-start: 8px;
+  border-block-start: 2px solid var(--acme-color-data);
 }
 
 .key--forecast {
@@ -149,16 +147,16 @@
 }
 
 .key--peak {
-  inline-size: 12px;
-  block-size: 12px;
+  inline-size: 10px;
+  block-size: 10px;
   border: 0;
   border-radius: 50%;
   background: var(--acme-color-data-highlight);
 }
 
 .chart__empty {
+  padding-block: var(--acme-space-6);
   color: var(--acme-color-text-muted);
-  padding-block: 24px;
 }
 
 @media (forced-colors: active) {
@@ -167,8 +165,10 @@
     stroke: CanvasText;
   }
 
-  .peak {
+  .peak,
+  .key--peak {
     fill: Highlight;
+    background: Highlight;
   }
 
   .peak__label {
@@ -177,9 +177,5 @@
 
   .key {
     border-color: CanvasText;
-  }
-
-  .key--peak {
-    background: Highlight;
   }
 }

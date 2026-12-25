@@ -1,11 +1,11 @@
 <figure class="chart">
   <figcaption class="chart__caption">
-    <span class="chart__title">{{ t().chartTitle }}</span>
-    <span class="chart__summary">{{ t().chartRange }} {{ summary() }}</span>
+    <h2 class="heading-3">{{ heading() ?? t().chartTitle }}</h2>
+    <p class="chart__summary">{{ t().chartRange }} {{ summary() }}</p>
   </figcaption>
 
   @if (model(); as m) {
-    <div class="chart__frame" #frame>
+    <div class="chart__frame" #frame [style.block-size.px]="m.height">
       <svg
         class="chart__svg"
         [attr.viewBox]="'0 0 ' + m.width + ' ' + m.height"
@@ -18,30 +18,35 @@
         (pointerleave)="hoverIndex.set(null)"
       >
         <title [attr.id]="titleId">{{ t().chartAriaTitle }} {{ summary() }}</title>
-
-        <g class="bands">
-          @for (b of m.bands; track b.id) {
-            <svg:rect class="band" [attr.data-cat]="b.id" [attr.x]="m.left" [attr.y]="b.y" [attr.width]="m.right - m.left" [attr.height]="b.height" />
-          }
-        </g>
+        <!-- Takes the pointer anywhere in the plot, not only on a line. -->
+        <svg:rect class="hit" x="0" y="0" [attr.width]="m.width" [attr.height]="m.height" />
 
         <g class="grid">
           @for (tick of m.yTicks; track tick.label) {
-            <svg:line class="grid__y" [attr.x1]="m.left" [attr.x2]="m.right" [attr.y1]="tick.pos" [attr.y2]="tick.pos" />
-            <svg:text class="tick tick--y" [attr.x]="m.left - 6" [attr.y]="tick.pos">{{ tick.label }}</svg:text>
+            <svg:line class="grid__line" [attr.x1]="m.left" [attr.x2]="m.right" [attr.y1]="tick.pos" [attr.y2]="tick.pos" />
+            <svg:text class="tick tick--y" [attr.x]="m.left - 8" [attr.y]="tick.pos">{{ tick.label }}</svg:text>
           }
           @for (tick of m.xTicks; track tick.pos) {
-            <svg:line class="grid__x" [attr.x1]="tick.pos" [attr.x2]="tick.pos" [attr.y1]="m.top" [attr.y2]="m.bottom" />
-            <svg:text class="tick tick--x" [attr.x]="tick.pos + 4" [attr.y]="m.height - 6">{{ tick.label }}</svg:text>
+            <svg:text class="tick" [attr.x]="tick.pos" [attr.y]="m.height - 6">{{ tick.label }}</svg:text>
           }
         </g>
 
-        <path class="line line--past" [attr.d]="m.pastPath" />
-        <path class="line line--forecast" [attr.d]="m.forecastPath" />
+        <!-- The AQI bands as a scale beside the axis, so the line is the only thing on the plot. -->
+        <g class="bands">
+          @for (b of m.bands; track b.id) {
+            <svg:rect class="band" [attr.data-cat]="b.id" [attr.x]="m.left" [attr.y]="b.y" [attr.width]="railWidth" [attr.height]="b.height" />
+          }
+        </g>
 
         @if (m.nowX !== null) {
           <svg:line class="now" [attr.x1]="m.nowX" [attr.x2]="m.nowX" [attr.y1]="m.top" [attr.y2]="m.bottom" />
-          <svg:text class="now__label" [attr.x]="m.nowX + 4" [attr.y]="m.top + 12">{{ t().chartNowLabel }}</svg:text>
+        }
+
+        <path class="line" [attr.d]="m.pastPath" />
+        <path class="line line--forecast" [attr.d]="m.forecastPath" />
+
+        @if (m.nowX !== null) {
+          <svg:text class="now__label" [attr.x]="m.nowX + 6" [attr.y]="m.bottom - 8">{{ t().chartNowLabel }}</svg:text>
         }
 
         <!-- The one takeaway, labelled directly on the line. -->
@@ -55,14 +60,18 @@
           <svg:circle class="cursor__dot" [attr.cx]="h.x" [attr.cy]="h.y" r="4" />
         }
       </svg>
+      <!-- Pointer-only extra; the daily outlook table carries the same data for everyone. -->
+      @if (tip(); as tip) {
+        <p class="chart__tip" aria-hidden="true" [style.left.px]="tip.x" [style.translate]="tip.shift">
+          <strong>{{ tip.reading }}</strong><br />{{ tip.detail }}
+        </p>
+      }
     </div>
 
-    <!-- Pointer-only extra; the daily outlook table below carries the same data for everyone. -->
-    <p class="chart__readout" aria-hidden="true">{{ readout() || t().chartHint }}</p>
     <p class="chart__key">
-      <span class="key key--past" aria-hidden="true"></span> {{ t().chartKeyHistory }}
-      <span class="key key--forecast" aria-hidden="true"></span> {{ t().chartKeyForecast }}
-      <span class="key key--peak" aria-hidden="true"></span> {{ t().chartKeyPeak }}
+      <span class="marked"><span class="key" aria-hidden="true"></span>{{ t().chartKeyHistory }}</span>
+      <span class="marked"><span class="key key--forecast" aria-hidden="true"></span>{{ t().chartKeyForecast }}</span>
+      <span class="marked"><span class="key key--peak" aria-hidden="true"></span>{{ t().chartKeyPeak }}</span>
     </p>
   } @else {
     <p class="chart__empty">{{ t().chartEmpty }}</p>

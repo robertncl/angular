@@ -1,158 +1,116 @@
 /*
  * Page scaffolding shared by every page component (each lists this file in
  * styleUrls, so the rules stay encapsulated to that page): the content
- * column, the map / detail / list layout, the about section and the footer.
+ * column, the map and detail row, the table section, the phone screens, the
+ * about section and the footer.
  */
 
-/* The page is the query container: the layout breakpoints and the page
-   padding (cqi) follow its width, not the viewport's. */
 :host {
   display: block;
-  container-type: inline-size;
+  --page-start: calc(var(--safe-left) + var(--acme-gutter));
+  --page-end: calc(var(--safe-right) + var(--acme-gutter));
 }
 
-/* --- Top-bar status (projected into the site header) ------------------- */
-
-.updated {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-sm);
-}
-
-/* The fetch time is secondary to the data hour; drop it when the bar is tight. */
-.updated__checked {
-  color: var(--acme-color-text-subtle);
-}
-
-@media (max-width: 480px) {
-  .updated__checked {
-    display: none;
-  }
-}
-
-/* The one loop in the system: the refresh icon while a fetch is in flight. */
-.refresh-icon.is-spinning {
-  animation: spin 900ms linear infinite;
-}
-
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .refresh-icon.is-spinning {
-    animation: none;
-  }
+[hidden] {
+  display: none !important;
 }
 
 /* --- Page -------------------------------------------------------------- */
 
 .page {
   display: grid;
-  gap: var(--acme-space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-8);
+  box-sizing: content-box;
   max-inline-size: var(--page-max);
   margin-inline: auto;
   padding-block: var(--acme-space-8) var(--acme-space-12);
-  padding-inline: calc(var(--safe-left) + var(--page-pad)) calc(var(--safe-right) + var(--page-pad));
+  padding-inline: var(--page-start) var(--page-end);
 }
 
-.page:focus {
+.page:focus,
+#detail-title:focus {
   outline: none;
 }
 
-/* --- Headline (no card) ------------------------------------------------ */
-
-.overview {
+/* A heading and its supporting line. */
+.stack {
   display: grid;
+  gap: var(--acme-space-1);
+}
+
+.stack--loose {
   gap: var(--acme-space-3);
+}
+
+.updated {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+}
+
+.empty {
+  padding: var(--acme-space-4) var(--page-end) var(--acme-space-4) var(--page-start);
+  color: var(--acme-color-text-muted);
+}
+
+/* --- Page header: headline on the left, status and actions on the right --- */
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--acme-space-4);
+}
+
+.page-head__text {
+  flex: 1 1 480px;
+  display: grid;
+  gap: var(--acme-space-2);
   min-inline-size: 0;
 }
 
-.overview__headline {
-  max-inline-size: 28ch;
-  font-size: clamp(30px, 3.4cqi, 48px);
-  line-height: 1.12;
-  letter-spacing: var(--acme-tracking-tight);
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acme-space-2) var(--acme-space-4);
 }
 
-/* --- Layout ------------------------------------------------------------ */
+/* --- Map and detail, side by side while both have room --------------------- */
 
-.layout {
-  display: grid;
+.split {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--acme-space-6);
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'map'
-    'detail'
-    'list';
-  align-items: start;
 }
 
-.map-card {
-  grid-area: map;
+.split__map {
+  flex: 1.7 1 420px;
 }
 
-.detail {
-  grid-area: detail;
+.split__detail {
+  flex: 1 1 340px;
 }
 
-.list-card {
-  grid-area: list;
-}
-
-@container (min-width: 1040px) {
-  .layout {
-    grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
-    grid-template-areas:
-      'map detail'
-      'list detail';
-  }
-
-  /* 24px below the sticky top bar (80px with the 56px bar; --topbar-h is
-     measured). The card scrolls on its own when it's taller than the
-     window, so nothing in it is ever out of reach. */
-  .detail {
-    position: sticky;
-    top: calc(var(--topbar-h, 56px) + 24px);
-    max-block-size: calc(100dvh - var(--topbar-h, 56px) - 48px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
-
-/* --- Map card ---------------------------------------------------------- */
-
-.map-card {
-  display: grid;
-  overflow: hidden;
-}
-
-.card__title {
-  padding: var(--acme-space-4) var(--acme-space-5);
-  font-size: var(--acme-text-md);
-  letter-spacing: var(--acme-tracking-snug);
-}
-
-/* A square well: the region (95–127°E, 9.5°S–23°N) is about as tall as it
-   is wide. In one column the cap stops a portrait tablet's map filling the
-   screen, where one-finger swipes would pan the map instead of scrolling the
-   page; beside the detail column it can stay square at full width.
-   isolation keeps Leaflet's z-indexed panes under the top bar. */
+/* The frame has its region's own shape, so the map fits it edge to edge. The
+   cap stops one-column maps filling a tablet's screen, where one-finger swipes
+   would pan the map instead of scrolling the page. isolation keeps Leaflet's
+   z-indexed panes under the top bar. */
 .map-frame {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 1;
-  max-block-size: min(70svh, 720px);
+  max-block-size: 85svh;
   overflow: hidden;
-  border-block: 1px solid var(--acme-color-border);
   background: var(--acme-color-surface);
 }
 
-@container (min-width: 1040px) {
-  .map-frame {
-    max-block-size: 85svh;
-  }
+.map-frame--haze {
+  aspect-ratio: 1000 / 993;
+}
+
+.map-frame--quakes {
+  aspect-ratio: 1000 / 744;
 }
 
 .map-placeholder {
@@ -161,89 +119,20 @@
   color: var(--acme-color-text-muted);
 }
 
-/* Recessed footer band. */
-.card__footer {
-  padding: var(--acme-space-3) var(--acme-space-5);
-  background: var(--acme-color-surface);
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-sm);
-}
+/* --- Table section ------------------------------------------------------- */
 
-/* --- Detail card ------------------------------------------------------- */
-
-.detail {
+.list-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--acme-space-5);
-  align-content: start;
-  padding: var(--acme-space-6);
+  gap: var(--acme-space-4);
 }
 
-.detail__head {
-  display: grid;
-  gap: var(--acme-space-1);
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: var(--acme-space-2);
-}
-
-.metric {
-  display: grid;
-  gap: var(--acme-space-1);
-  align-content: start;
-  padding: var(--acme-space-3) var(--acme-space-4);
-  border-radius: var(--acme-radius-md);
-  background: var(--acme-color-surface);
-}
-
-.metric dt {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-xs);
-  font-weight: 500;
-}
-
-.metric dd {
-  display: grid;
-  gap: 2px;
-  color: var(--acme-color-text-subtle);
-  font-size: var(--acme-text-xs);
-}
-
-.metric__value {
-  color: var(--acme-color-text);
-  font-size: var(--acme-text-xl);
-  font-weight: 600;
-  line-height: var(--acme-leading-tight);
-  letter-spacing: var(--acme-tracking-snug);
-}
-
-/* --- List card --------------------------------------------------------- */
-
-.list-card {
-  display: grid;
-  gap: var(--acme-space-5);
-  padding: var(--acme-space-5);
-}
-
-.list-card__head {
+.list-section__head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--acme-space-4);
-}
-
-.list-card__title {
-  display: grid;
-  gap: var(--acme-space-1);
-}
-
-.list-card__summary {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-sm);
 }
 
 .filters {
@@ -252,21 +141,25 @@
   gap: var(--acme-space-3);
 }
 
-.filters .field {
-  flex: 1 1 160px;
+.table-scroll:focus-visible {
+  outline-offset: -2px;
 }
 
-.filters select {
-  inline-size: 100%;
-  min-inline-size: 160px;
+.skeleton-rows {
+  display: grid;
+  gap: var(--acme-space-2);
+}
+
+.skeleton--row {
+  block-size: 3.5rem;
 }
 
 /* --- About & footer ----------------------------------------------------- */
 
 .about {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: var(--acme-space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-8);
   padding-block-start: var(--acme-space-8);
   border-block-start: 1px solid var(--acme-color-border);
 }
@@ -276,11 +169,20 @@
   display: grid;
   gap: var(--acme-space-3);
   align-content: start;
+  min-inline-size: 0;
+}
+
+.about__text {
+  flex: 1.4 1 360px;
+}
+
+.about__sources {
+  flex: 1 1 320px;
 }
 
 .about p {
-  max-inline-size: 65ch;
   color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
 }
 
 .about strong {
@@ -288,36 +190,108 @@
   font-weight: 600;
 }
 
-.about__sources-title {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-sm);
-  font-weight: 500;
-}
-
 .sources {
   display: grid;
-  gap: 6px;
-  padding-inline-start: 20px;
+  gap: var(--acme-space-2);
+  list-style: none;
+  font-size: var(--acme-text-sm);
 }
 
 .site-footer {
   border-block-start: 1px solid var(--acme-color-border);
+  background: var(--acme-color-surface);
 }
 
 .site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--acme-space-2) var(--acme-space-6);
+  display: grid;
+  gap: var(--acme-space-1);
+  box-sizing: content-box;
   max-inline-size: var(--page-max);
   margin-inline: auto;
-  padding-block: var(--acme-space-6) calc(var(--safe-bottom) + 40px);
-  padding-inline: calc(var(--safe-left) + var(--page-pad)) calc(var(--safe-right) + var(--page-pad));
-  color: var(--acme-color-text-subtle);
+  padding-block: var(--acme-space-6) calc(var(--safe-bottom) + var(--acme-space-6));
+  padding-inline: var(--page-start) var(--page-end);
+  color: var(--acme-color-text-muted);
   font-size: var(--acme-text-xs);
 }
 
-.site-footer__inner p:first-child {
-  max-inline-size: 80ch;
+@media (pointer: coarse) {
+  .sources a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--acme-touch-target);
+  }
+
+  .sources {
+    gap: 0;
+  }
+}
+
+/* --- Phones: a list screen, and a detail screen pushed over it -------------- */
+
+@media (max-width: 639.98px) {
+  /* Screens set their own padding, so rows and maps can run edge to edge. */
+  .page {
+    display: block;
+    padding: 0;
+  }
+
+  .screen__head {
+    display: grid;
+    gap: var(--acme-space-4);
+    padding: var(--acme-space-5) var(--page-end) var(--acme-space-3) var(--page-start);
+  }
+
+  .screen__tabs {
+    padding-inline: var(--page-start) var(--page-end);
+  }
+
+  .screen--detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--acme-space-5);
+    padding: var(--acme-space-5) var(--page-end) var(--acme-space-8) var(--page-start);
+  }
+
+  .screen__hint {
+    padding: var(--acme-space-4) var(--page-end) var(--acme-space-4) var(--page-start);
+    color: var(--acme-color-text-muted);
+    font-size: var(--acme-text-sm);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--acme-space-4) var(--page-end) var(--acme-space-4) var(--page-start);
+  }
+
+  .filters select {
+    inline-size: 100%;
+  }
+
+  .list--ruled {
+    border-block-start: 1px solid var(--acme-color-border);
+  }
+
+  .screen .map-frame {
+    border-block-end: 1px solid var(--acme-color-border);
+  }
+
+  .skeleton-rows {
+    padding-inline: var(--page-start) var(--page-end);
+  }
+
+  .about {
+    padding: var(--acme-space-8) var(--page-end) var(--acme-space-8) var(--page-start);
+    border-block-start: 0;
+  }
+
+  .about__text,
+  .about__sources {
+    flex-basis: 100%;
+  }
+
+  /* The tab bar below has the safe-area inset. */
+  .site-footer__inner {
+    padding-block-end: var(--acme-space-6);
+  }
 }

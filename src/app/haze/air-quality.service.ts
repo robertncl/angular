@@ -146,6 +146,39 @@ export class AirQualityService {
   }
 
   /**
+   * Each city's highest US AQI over the next four days, in one request, keyed
+   * by city id. Null where the model has no values.
+   */
+  getForecastPeaks(cities: readonly City[]): Observable<ReadonlyMap<string, number | null>> {
+    return this.http
+      .get<OmLocation | OmLocation[]>(AIR_QUALITY_API, {
+        params: {
+          latitude: cities.map(c => c.lat).join(','),
+          longitude: cities.map(c => c.lon).join(','),
+          hourly: 'us_aqi',
+          forecast_hours: 96,
+          timezone: 'auto',
+          timeformat: 'unixtime'
+        },
+        timeout: REQUEST_TIMEOUT_MS
+      })
+      .pipe(
+        map(res => {
+          const list = asList(res);
+          if (list.length !== cities.length) throw new AirQualityError('unexpected', 'Unexpected response from the air-quality service.');
+          return new Map(
+            cities.map((city, i) => {
+              const aqi = list[i].hourly?.['us_aqi'];
+              const values = (Array.isArray(aqi) ? aqi : []).map(num).filter(v => v != null);
+              return [city.id, values.length ? Math.max(...values) : null] as const;
+            })
+          );
+        }),
+        catchError(err => throwError(() => toAirQualityError(err)))
+      );
+  }
+
+  /**
    * Two days of history plus the four-day forecast, hourly. Cached so
    * flicking between cities doesn't refetch, but never across an hour
    * boundary, where the model hour and the history/forecast split move on.

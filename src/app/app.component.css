@@ -1,7 +1,13 @@
+/* At least a screen tall, so the phone tab bar sits at the bottom edge even
+   under a short page. */
 :host {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+:host > :not(app-tab-bar) {
+  flex: 1;
 }
 
 /* Holds the space while the earthquake page's chunk loads (usually a frame

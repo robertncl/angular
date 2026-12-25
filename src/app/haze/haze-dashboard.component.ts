@@ -35,23 +35,29 @@ import {
 import { CITIES, CITY_BY_ID, COUNTRIES, City, CountryCode, DEFAULT_CITY_ID, countryName, placeLabel } from './cities';
 import { HazeMapComponent } from './haze-map.component';
 import { I18n } from '../i18n/i18n';
+import { DetailScreen } from '../shared/detail-screen';
 import { collator, dateFormat, numberFormat } from '../shared/intl';
 import { Navigation } from '../shared/navigation';
-import { SiteHeaderComponent } from '../shared/site-header.component';
+import { BackLink, SiteHeaderComponent } from '../shared/site-header.component';
+import { ViewTabsComponent } from '../shared/view-tabs.component';
+import { Viewport } from '../shared/viewport';
 
 export type SortOrder = 'worst' | 'best' | 'name';
 
-/** Health-advice alert variant by band: Good success, Moderate info, Sensitive/Unhealthy warning, worse danger. */
+/** Health-advice alert variant by band: Good success, Moderate info, Sensitive warning, worse danger. */
 export type AlertTone = 'success' | 'info' | 'warning' | 'danger';
 
 const ADVICE_TONE: Record<AqiCategoryId, AlertTone> = {
   good: 'success',
   moderate: 'info',
   sensitive: 'warning',
-  unhealthy: 'warning',
+  unhealthy: 'danger',
   'very-unhealthy': 'danger',
   hazardous: 'danger'
 };
+
+/** Table rows shown before "Show all". */
+const FIRST_ROWS = 10;
 
 const CITY_STORAGE_KEY = 'hazewatch.city';
 
@@ -76,7 +82,8 @@ type OutlookState =
 
 @Component({
   selector: 'app-haze-dashboard',
-  imports: [AqiChartComponent, HazeMapComponent, NgTemplateOutlet, SiteHeaderComponent],
+  imports: [AqiChartComponent, HazeMapComponent, NgTemplateOutlet, SiteHeaderComponent, ViewTabsComponent],
+  providers: [DetailScreen],
   templateUrl: './haze-dashboard.component.html',
   styleUrls: ['../shared/page.css', './haze-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -87,13 +94,16 @@ export class HazeDashboardComponent implements OnInit {
   private readonly title = inject(Title);
   private readonly i18n = inject(I18n);
   private readonly nav = inject(Navigation);
+  /** On phones, the chosen city as a screen of its own. */
+  protected readonly detail = inject(DetailScreen);
+  protected readonly compact = inject(Viewport).compact;
   /** Active strings; templates read `t().key`. */
   protected readonly t = this.i18n.t;
   private readonly destroyRef = inject(DestroyRef);
   private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
   private readonly topbar = viewChild.required(SiteHeaderComponent, { read: ElementRef<HTMLElement> });
 
-  protected readonly categories = AQI_CATEGORIES;
+  protected readonly firstRows = FIRST_ROWS;
   protected readonly countries = COUNTRIES.filter(c => CITIES.some(city => city.country === c.code));
   protected readonly whoPm25 = WHO_PM25_24H;
   protected readonly cityCount = CITIES.length;
@@ -113,6 +123,18 @@ export class HazeDashboardComponent implements OnInit {
   protected readonly selectedId = signal(DEFAULT_CITY_ID);
   protected readonly countryFilter = signal<CountryCode | 'all'>('all');
   protected readonly sortOrder = signal<SortOrder>('worst');
+  protected readonly showAll = signal(false);
+  /** Phones show the list or the map, not both. */
+  protected readonly view = signal('list');
+  protected readonly viewTabs = computed(() => [
+    { id: 'list', label: this.t().views.list },
+    { id: 'map', label: this.t().views.map }
+  ]);
+  protected readonly backLink = computed<BackLink | null>(() =>
+    this.detail.open() ? { title: this.t().citiesHeading, label: this.t().backToCities } : null
+  );
+  /** Highest US AQI over the next four days by city id; null until loaded, or if that failed. */
+  protected readonly peaks = signal<ReadonlyMap<string, number | null> | null>(null);
   protected readonly outlookState = signal<OutlookState>({ status: 'loading' });
   /** Read out by the page's single polite live region. */
   protected readonly announcement = signal('');
@@ -133,6 +155,8 @@ export class HazeDashboardComponent implements OnInit {
     const name = (r: CityReading) => this.cityName(r.city);
     return [...rows].sort((a, b) => compareReadings(a, b, order, name, locale));
   });
+
+  protected readonly tableRows = computed(() => (this.showAll() ? this.visibleReadings() : this.visibleReadings().slice(0, FIRST_ROWS)));
 
   /** "39 cities, worst air first" / "13 in Indonesia, A–Z". */
   protected readonly listSummary = computed(() => {
@@ -160,12 +184,21 @@ export class HazeDashboardComponent implements OnInit {
     return { headline, worst, worstCategory: aqiCategory(worst?.usAqi), counts };
   });
 
+  /** The legend: every band on wide windows, only those in use on phones. */
+  protected readonly legend = computed(() => {
+    const { counts } = this.overview();
+    const all = AQI_CATEGORIES.map(c => ({ id: c.id, range: c.range, count: counts.get(c.id) ?? 0 }));
+    return this.compact() ? all.filter(c => c.count) : all;
+  });
+
   protected readonly daily = computed(() => {
     const state = this.outlookState();
     if (state.status !== 'ready') return [];
     return dailySummaries(state.outlook.points, state.outlook.timeZone, this.now(), 4, this.i18n.locale());
   });
 
+  /** A phone's list doesn't show the forecast, so it isn't fetched for it. */
+  private readonly outlookNeeded = computed(() => !this.compact() || this.detail.open());
   private readonly outlookRequests = new Subject<{ city: City; force: boolean }>();
   private fetching = false;
   /** When the scheduler should fetch next; Infinity until the first fetch settles. */
@@ -190,16 +223,28 @@ export class HazeDashboardComponent implements OnInit {
     const stopListening = this.location.onUrlChange(url => {
       const id = cityFromUrl(url);
       if (id) this.selectedId.set(id);
+      this.detail.sync(id != null);
     });
     this.destroyRef.onDestroy(stopListening);
 
     effect(() => {
       const city = this.selectedCity();
-      untracked(() => this.outlookRequests.next({ city, force: false }));
+      if (this.outlookNeeded()) untracked(() => this.outlookRequests.next({ city, force: false }));
+    });
+
+    // The table's 4-day peaks: phones don't show them. Once per model hour.
+    effect(onCleanup => {
+      if (this.compact() || this.dataTime() == null) return;
+      const request = this.airQuality.getForecastPeaks(CITIES).subscribe({
+        next: peaks => this.peaks.set(peaks),
+        // Nice to have, like wind: the column shows dashes without it.
+        error: () => this.peaks.set(null)
+      });
+      onCleanup(() => request.unsubscribe());
     });
 
     effect(() => {
-      const r = this.selected();
+      const r = this.outlookNeeded() ? this.selected() : null;
       const cat = aqiCategory(r?.usAqi);
       const t = this.t();
       this.title.setTitle(
@@ -215,7 +260,9 @@ export class HazeDashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = cityFromUrl(this.location.path()) ?? readStoredCity();
+    const linked = cityFromUrl(this.location.path());
+    this.detail.start(linked != null);
+    const id = linked ?? readStoredCity();
     if (id) this.selectedId.set(id);
     this.refresh();
   }
@@ -250,7 +297,7 @@ export class HazeDashboardComponent implements OnInit {
           this.nextRefreshAt = Date.now() + backoff(this.consecutiveFailures);
         }
       });
-    if (this.updatedAt() != null) this.outlookRequests.next({ city: this.selectedCity(), force: true });
+    if (this.updatedAt() != null && this.outlookNeeded()) this.outlookRequests.next({ city: this.selectedCity(), force: true });
   }
 
   protected retryOutlook(): void {
@@ -265,9 +312,14 @@ export class HazeDashboardComponent implements OnInit {
     } catch {
       // Storage can be blocked; the URL still carries the selection.
     }
-    // Ids are URL-safe slugs. replaceState keeps the history stack flat.
-    const [path] = this.location.path().split('?');
-    this.location.replaceState(path, `city=${id}`);
+    // Ids are URL-safe slugs. On a phone the city is a screen to come back
+    // from; beside the list, replaceState keeps the history stack flat.
+    if (this.compact()) {
+      this.detail.push(`city=${id}`);
+    } else {
+      const [path] = this.location.path().split('?');
+      this.location.replaceState(path, `city=${id}`);
+    }
 
     const r = this.byId().get(id);
     const cat = aqiCategory(r?.usAqi);
@@ -337,6 +389,13 @@ export class HazeDashboardComponent implements OnInit {
     return t.windFrom(Math.round(r.windSpeed), t.compass[compassPoint(r.windFrom)]);
   }
 
+  protected windShort(r: CityReading): string {
+    const t = this.t();
+    if (r.windSpeed == null || r.windFrom == null) return '–';
+    if (r.windSpeed < 1) return t.windCalm;
+    return t.windShort(Math.round(r.windSpeed), t.compass[compassPoint(r.windFrom)]);
+  }
+
   /** A failed load, in the reader's language. */
   protected errorText(error: AirQualityError): string {
     const errors = this.t().errors;
@@ -372,9 +431,9 @@ export class HazeDashboardComponent implements OnInit {
   // --- Internals ----------------------------------------------------------
 
   /**
-   * On a phone the detail card sits below the map and above the list, so a
-   * selection from either can leave it off-screen. Scroll it into view — but
-   * leave focus where it is; the live region announces the change.
+   * The table is a screen below the reading card, so a selection from it can
+   * leave the card out of sight. Scroll it into view, but leave focus where it
+   * is; the live region announces the change. (On phones it's its own screen.)
    */
   private revealDetail(): void {
     const el = this.detailPanel()?.nativeElement;

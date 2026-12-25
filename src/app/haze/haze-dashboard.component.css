@@ -1,10 +1,21 @@
-/* Dashboard-only styles; the page frame, layout and shared cards are in
-   shared/page.css. */
+/* Dashboard-only styles; the page frame and phone screens are in
+   shared/page.css, controls and data parts in src/styles.css. */
 
-/* --- Regional overview (no card) --------------------------------------- */
+/* --- Regional overview --------------------------------------------------- */
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-6);
+}
 
 .overview__worst {
   color: var(--acme-color-text-muted);
+}
+
+.overview__bands {
+  display: grid;
+  gap: var(--acme-space-4);
 }
 
 /* Share of cities in each band, worst to the right. */
@@ -12,358 +23,183 @@
   display: flex;
   gap: 2px;
   block-size: 12px;
-  margin-block-start: var(--acme-space-2);
 }
 
 .distribution__part {
   flex: 0 1 0;
-  border-radius: var(--acme-radius-sm);
+  min-inline-size: 6px;
+  border: 1px solid var(--acme-color-border-strong);
+  border-radius: 3px;
   background: var(--cat);
-  box-shadow: inset 0 0 0 1px var(--acme-color-border-control);
 }
 
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--acme-space-2) var(--acme-space-5);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--acme-space-4);
   list-style: none;
   font-size: var(--acme-text-sm);
 }
 
 .legend__item {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--acme-space-2);
   align-items: center;
-  gap: var(--acme-space-2);
+  align-content: start;
 }
 
-.swatch {
-  flex: none;
-  inline-size: 12px;
-  block-size: 12px;
-  border: 1px solid var(--acme-color-border-strong);
-  border-radius: var(--acme-radius-sm);
-  background: var(--cat);
-}
-
-.legend__range {
-  color: var(--acme-color-text-subtle);
-}
-
-.legend__count {
+.legend strong {
   font-weight: 600;
 }
 
-/* --- Detail card ------------------------------------------------------- */
-
-.detail__city {
-  font-size: var(--acme-text-3xl);
-  letter-spacing: var(--acme-tracking-tight);
+.legend__range {
+  grid-column: 2;
+  color: var(--acme-color-text-subtle);
+  font-size: var(--acme-text-xs);
 }
 
-.detail__place,
-.detail__time,
-.detail__empty {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-sm);
-}
+/* --- Reading ------------------------------------------------------------- */
 
-/* The reading: the AQI fill with its edge, number left, band name right. */
+/* The AQI fill with its edge: number, then the band's name. */
 .reading {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--acme-space-2) var(--acme-space-4);
-  padding: var(--acme-space-5);
+  align-items: center;
+  gap: 0 var(--acme-space-3);
+  padding: var(--acme-space-4) var(--acme-space-5);
   border: 1px solid var(--acme-color-border-strong);
-  border-radius: var(--acme-radius-lg);
+  border-radius: var(--acme-radius-md);
   background: var(--cat);
   color: var(--cat-ink);
 }
 
-.reading__value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--acme-space-2);
+.reading__side {
+  display: grid;
 }
 
-.reading__number {
-  font-size: 56px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: var(--acme-tracking-tight);
-}
-
-.reading__unit {
-  font-size: var(--acme-text-sm);
-  font-weight: 500;
-}
-
-.reading__label {
-  font-size: var(--acme-text-lg);
-  font-weight: 600;
-  line-height: var(--acme-leading-snug);
-  letter-spacing: var(--acme-tracking-snug);
-  text-align: end;
-}
-
-.metric__value--wind {
+.wind {
   display: flex;
   align-items: center;
   gap: var(--acme-space-1);
 }
 
-.wind-arrow {
-  inline-size: 18px;
-  block-size: 18px;
+.wind__arrow {
+  inline-size: 1rem;
+  block-size: 1rem;
 }
+
+/* --- Outlook: chart and daily table, side by side while there's room ------- */
 
 .outlook {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--acme-space-6);
-}
-
-/* --- Daily outlook table ------------------------------------------------ */
-
-.daily-block {
-  display: grid;
-  gap: var(--acme-space-3);
-}
-
-.daily__title {
-  font-size: var(--acme-text-md);
-  letter-spacing: var(--acme-tracking-snug);
-}
-
-.daily__zone {
-  color: var(--acme-color-text-subtle);
-  font-size: var(--acme-text-xs);
-}
-
-.table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: var(--acme-text-sm);
-}
-
-.table thead th {
-  padding: var(--acme-space-2) var(--acme-space-3);
-  border-block: 1px solid var(--acme-color-border);
-  background: var(--acme-color-surface);
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-xs);
-  font-weight: 500;
-  text-align: start;
-  vertical-align: bottom;
-}
-
-.table tbody :is(th, td) {
-  padding: 10px var(--acme-space-3);
-  border-block-end: 1px solid var(--acme-color-border);
-  text-align: start;
-  vertical-align: middle;
-}
-
-.table tbody th {
-  font-weight: 500;
-}
-
-.table tbody tr {
-  transition: background-color var(--acme-duration-fast) var(--acme-ease-out);
-}
-
-.table tbody tr:hover {
-  background: var(--acme-color-surface);
-}
-
-/* Numbers right-aligned in both header and body (outranks the rules above). */
-.table :is(thead, tbody) .num {
-  text-align: end;
-}
-
-.unit {
-  font-weight: 400;
-}
-
-/* AQI chip: number, then the short band name. */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--acme-space-2);
-  padding: 1px var(--acme-space-2);
-  border: 1px solid var(--acme-color-border-strong);
-  border-radius: var(--acme-radius-sm);
-  background: var(--cat);
-  color: var(--cat-ink);
-  font-size: var(--acme-text-xs);
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-.badge__value {
-  min-inline-size: 3ch;
-  font-size: var(--acme-text-sm);
-  font-weight: 600;
-}
-
-/* --- Cities card ------------------------------------------------------- */
-
-.city-list,
-.skeleton-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--acme-space-2);
-  list-style: none;
-}
-
-.city-list > li {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-8);
 }
 
-/* Each row is a white button with a hairline edge. The AQI tile inside may
-   be red: that is data, not a control style (see the template). */
-.city-row {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--acme-space-3);
-  inline-size: 100%;
-  min-block-size: 60px;
-  padding: var(--acme-space-2) var(--acme-space-3) var(--acme-space-2) var(--acme-space-2);
-  border: 1px solid var(--acme-color-border);
-  border-radius: var(--acme-radius-md);
-  background: var(--acme-color-surface-raised);
-  color: var(--acme-color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--acme-duration-base) var(--acme-ease-out),
-    border-color var(--acme-duration-base) var(--acme-ease-out),
-    box-shadow var(--acme-duration-base) var(--acme-ease-out);
-}
-
-.city-row:hover {
-  border-color: var(--acme-color-border-control);
-  background: var(--acme-color-surface);
-}
-
-/* Selection is interaction, so it's Blue; the text stays ink. */
-.city-row[aria-current='true'],
-.city-row[aria-current='true']:hover {
-  border-color: var(--acme-color-selected);
-  background: var(--acme-color-selected-soft);
-  box-shadow: inset 0 0 0 1px var(--acme-color-selected);
-}
-
-.city-row__aqi {
-  display: grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 44px;
-  border: 1px solid var(--acme-color-border-strong);
-  border-radius: var(--acme-radius-md);
-  background: var(--cat);
-  color: var(--cat-ink);
-  font-size: var(--acme-text-md);
-  font-weight: 600;
-  line-height: 1;
-}
-
-.city-row__text {
-  display: grid;
+.outlook__chart {
+  flex: 2 1 480px;
   min-inline-size: 0;
 }
 
-.city-row__name,
-.city-row__place {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.city-row__name {
-  font-weight: 500;
-  line-height: var(--acme-leading-snug);
-}
-
-.city-row__place {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-xs);
-}
-
-.city-row__pm {
+.outlook__daily {
+  flex: 1 1 300px;
   display: grid;
-  justify-items: end;
-  font-size: var(--acme-text-sm);
-  font-weight: 600;
-  line-height: var(--acme-leading-snug);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-4);
+  align-content: start;
+  min-inline-size: 0;
 }
 
-.city-row__pm-label {
-  color: var(--acme-color-text-subtle);
-  font-size: var(--acme-text-xs);
-  font-weight: 500;
+/* --- Cities table --------------------------------------------------------- */
+
+.cities {
+  min-inline-size: 900px;
+  table-layout: fixed;
 }
 
-.city-list__empty {
-  grid-column: 1 / -1;
-  padding-block: var(--acme-space-3);
+.cities thead th:nth-child(1) {
+  inline-size: 22%;
+}
+
+.cities thead th:nth-child(2) {
+  inline-size: 20%;
+}
+
+.cities thead th:nth-child(3) {
+  inline-size: 11%;
+}
+
+.cities thead th:nth-child(4) {
+  inline-size: 14%;
+}
+
+.cities thead th:nth-child(5) {
+  inline-size: 13%;
+}
+
+/* Keep the right-aligned numbers clear of the next column. */
+.cities :is(th, td):nth-child(4) {
+  padding-inline-start: var(--acme-space-6);
+}
+
+.cities__place {
+  display: block;
   color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 400;
 }
 
 /* --- Loading ------------------------------------------------------------ */
 
-.detail__loading {
+.detail-loading {
   display: grid;
   gap: var(--acme-space-4);
 }
 
-.skeleton--kicker {
-  block-size: 12px;
-  inline-size: 30%;
-}
-
 .skeleton--title {
-  block-size: 36px;
+  block-size: 1.25rem;
   inline-size: 55%;
 }
 
-.skeleton--hero,
-.skeleton--chart {
-  border-radius: var(--acme-radius-lg);
-}
-
 .skeleton--hero {
-  block-size: 108px;
+  block-size: 5.75rem;
 }
 
-.skeleton-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: var(--acme-space-2);
-}
-
-.skeleton--metric {
-  block-size: 72px;
+.skeleton--fact {
+  block-size: 2.25rem;
 }
 
 .skeleton--chart {
-  block-size: 220px;
+  block-size: 380px;
 }
 
-.skeleton--row {
-  block-size: 60px;
-}
-
-@media (forced-colors: active) {
-  .city-row {
-    border-color: CanvasText;
+@media (max-width: 639.98px) {
+  /* The design's quick key: two columns, no ranges. */
+  .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--acme-space-1) var(--acme-space-4);
   }
 
-  .city-row[aria-current='true'] {
-    outline: 2px solid Highlight;
+  .legend__range {
+    display: none;
+  }
+
+  .reading {
+    padding: var(--acme-space-4);
+  }
+
+  .outlook {
+    gap: var(--acme-space-6);
+  }
+
+  /* Three columns have to fit a 320px screen in every language. */
+  .daily :is(th, td) {
+    padding-inline: var(--acme-space-2);
+  }
+
+  .outlook__chart,
+  .outlook__daily {
+    flex-basis: 100%;
   }
 }

@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { Navigation, pageFromPath } from './navigation';
 import { SiteHeaderComponent } from './site-header.component';
+import { TabBarComponent } from './tab-bar.component';
 
 describe('pageFromPath', () => {
   it('maps /earthquakes to the earthquake page, with or without a query or trailing slash', () => {
@@ -71,7 +72,6 @@ describe('SiteHeaderComponent', () => {
     });
     (TestBed.inject(Location) as SpyLocation).setInitialPath(path);
     const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.componentRef.setInput('tagline', 'Southeast Asia earthquakes');
     fixture.detectChanges();
     return fixture;
   }
@@ -87,7 +87,6 @@ describe('SiteHeaderComponent', () => {
       ['Air quality', '/', null],
       ['Earthquakes', '/earthquakes', 'page']
     ]);
-    expect(el.querySelector('.brand__tag')!.textContent).toBe('Southeast Asia earthquakes');
   });
 
   it('switches page in place on a plain click', async () => {
@@ -118,5 +117,34 @@ describe('SiteHeaderComponent', () => {
     expect(document.documentElement.style.getPropertyValue('--topbar-h')).toMatch(/^\d+px$/);
     fixture.destroy();
     expect(document.documentElement.style.getPropertyValue('--topbar-h')).toBe('');
+  });
+
+  it('swaps the wordmark for a back link on a detail screen', async () => {
+    const fixture = render('/?city=singapore');
+    fixture.componentRef.setInput('back', { title: 'Cities', label: 'Back to cities' });
+    await fixture.whenStable();
+    let back = 0;
+    fixture.componentInstance.goBack.subscribe(() => back++);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.bar__back')!;
+    button.click();
+    expect(back).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain('Cities');
+  });
+});
+
+describe('TabBarComponent', () => {
+  it('links the sections and marks the current one', async () => {
+    TestBed.configureTestingModule({
+      imports: [TabBarComponent],
+      providers: [provideZonelessChangeDetection(), provideLocationMocks()]
+    });
+    const fixture = TestBed.createComponent(TabBarComponent);
+    fixture.detectChanges();
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a'));
+    expect(links.map(a => a.getAttribute('aria-current'))).toEqual(['page', null]);
+    links[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    await fixture.whenStable();
+    expect(TestBed.inject(Navigation).page()).toBe('quakes');
+    expect(links.map(a => a.getAttribute('aria-current'))).toEqual([null, 'page']);
   });
 });

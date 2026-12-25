@@ -13,7 +13,7 @@ describe('QuakeMapComponent', () => {
     quake('mid', { depth: 120, mag: 6.2, sig: 650, lat: -7, lon: 110 }),
     quake('deep', { depth: 550, mag: 7.4, lat: 6, lon: 124 })
   ];
-  const latest = quake('latest', { mag: 6.8, sig: 726, lat: -7.73, lon: 127.54 });
+  const latest = quake('latest', { depth: null, mag: 6.8, sig: 726, lat: -7.73, lon: 127.54 });
 
   beforeEach(async () => {
     TestBed.configureTestingModule({ imports: [QuakeMapComponent], providers: [provideZonelessChangeDetection()] });
@@ -38,49 +38,73 @@ describe('QuakeMapComponent', () => {
     return host.querySelector<SVGPathElement>(`path.quake-dot--${depth}`)!;
   }
 
-  it('draws a circle per quake, classed by depth and significance, largest underneath', () => {
-    expect(dots().length).toBe(3);
-    expect(dot('intermediate').classList).toContain('is-significant');
-    expect(dot('deep').classList).not.toContain('is-significant');
+  it('draws a circle per quake, and the latest, classed by depth, largest underneath', () => {
+    expect(dots().length).toBe(4);
     // Later SVG siblings paint on top: the M5.1 sits above the M7.4.
     expect(dot('deep').compareDocumentPosition(dot('shallow')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(dot('deep').getAttribute('d')).not.toBe(dot('shallow').getAttribute('d'));
   });
 
-  it('rings the selected circle in Blue and brings it to the front', () => {
-    expect(host.querySelectorAll('.quake-dot.is-selected').length).toBe(1);
-    expect(dot('intermediate').classList).toContain('is-selected');
-    expect(dots().at(-1)).toBe(dot('intermediate'));
+  function center(e: Element): { x: number; y: number } {
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }
+
+  it('rings the selected circle in Blue, and moves the ring with the selection', async () => {
+    const ringAt = () => center(host.querySelector('.quake-ring--blue')!);
+    expect(host.querySelectorAll('.quake-ring--blue').length).toBe(1);
+    expect(ringAt().x).toBeCloseTo(center(dot('intermediate')).x, 0);
+
+    fixture.componentRef.setInput('selectedId', 'shallow');
+    await fixture.whenStable();
+    expect(host.querySelectorAll('.quake-ring--blue').length).toBe(1);
+    expect(ringAt().x).toBeCloseTo(center(dot('shallow')).x, 0);
   });
 
-  it('marks the latest significant quake with a labelled target', () => {
-    const mark = host.querySelector('.quake-latest')!;
-    expect(mark.querySelector('svg.quake-latest__target')).toBeTruthy();
-    expect(mark.querySelector('.quake-latest__label')!.textContent).toBe('M6.8');
+  it('marks the latest significant quake with a target', () => {
+    expect(host.querySelectorAll('.quake-latest svg').length).toBe(1);
   });
 
-  it('reports clicks on circles and on the target', () => {
+  it('reports clicks on circles, and near them', () => {
     const picked: string[] = [];
     fixture.componentInstance.quakeSelected.subscribe(id => picked.push(id));
     dot('shallow').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    host.querySelector('.quake-latest')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(picked).toEqual(['shallow', 'latest']);
+    const { x, y } = center(dot('deep'));
+    const near = { bubbles: true, clientX: x + 14, clientY: y };
+    const map = host.querySelector('.leaflet-container')!;
+    map.dispatchEvent(new MouseEvent('click', near));
+    map.dispatchEvent(new MouseEvent('click', { ...near, clientX: x + 60 }));
+    expect(picked).toEqual(['shallow', 'deep']);
   });
 
-  it('moves the Blue selection ring', async () => {
-    fixture.componentRef.setInput('selectedId', 'latest');
-    await fixture.whenStable();
-    expect(host.querySelectorAll('.quake-dot.is-selected').length).toBe(0);
-    expect(host.querySelector('.quake-latest')!.classList).toContain('is-selected');
+  it('is a still picture as a locator', async () => {
+    const still = TestBed.createComponent(QuakeMapComponent);
+    const el: HTMLElement = still.nativeElement;
+    el.style.cssText = 'block-size: 200px; inline-size: 300px';
+    document.body.appendChild(el);
+    try {
+      still.componentRef.setInput('locator', true);
+      still.componentRef.setInput('quakes', quakes.slice(0, 1));
+      still.componentRef.setInput('selectedId', 'shallow');
+      await still.whenStable();
+      expect(el.querySelectorAll('.quake-dot').length).toBe(1);
+      expect(el.querySelector('.quake-ring--blue')).toBeTruthy();
+      expect(el.querySelector('.leaflet-control-zoom')).toBeNull();
+    } finally {
+      still.destroy();
+      el.remove();
+    }
   });
 
   it('redraws when the filters change', async () => {
     fixture.componentRef.setInput('quakes', quakes.slice(2));
     await fixture.whenStable();
-    expect(dots().length).toBe(1);
+    // The one left, and the latest, which stays whatever the filters.
+    expect(dots().length).toBe(2);
   });
 
   it('renders USGS place names as text, never as HTML', async () => {
+    fixture.componentRef.setInput('latest', null);
     fixture.componentRef.setInput('quakes', [quake('x', { place: '<img src=x onerror=alert(1)>' })]);
     await fixture.whenStable();
     dots()[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));

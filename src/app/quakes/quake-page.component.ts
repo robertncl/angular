@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,9 +16,12 @@ import { Title } from '@angular/platform-browser';
 import { Subject, catchError, finalize, map, of, switchMap, tap } from 'rxjs';
 
 import { I18n } from '../i18n/i18n';
+import { DetailScreen } from '../shared/detail-screen';
 import { dateFormat, numberFormat } from '../shared/intl';
 import { Navigation } from '../shared/navigation';
-import { SiteHeaderComponent } from '../shared/site-header.component';
+import { BackLink, SiteHeaderComponent } from '../shared/site-header.component';
+import { ViewTabsComponent } from '../shared/view-tabs.component';
+import { Viewport } from '../shared/viewport';
 import { EarthquakeService, PERIOD_ORDER, PERIODS, Quake, QuakeError, QuakePeriod } from './earthquake.service';
 import { QuakeMapComponent } from './quake-map.component';
 import { DepthClass, QuakeSort, depthClass, formatKm, formatMagnitude, isSignificant, relativeTime, sortQuakes, strongest } from './quake';
@@ -29,12 +32,15 @@ const REFRESH_MS = 5 * MINUTE_MS;
 const TICK_MS = 30 * 1000;
 /** Raising the magnitude floor within a period: these steps, above the period's own. */
 const MAGNITUDE_STEPS = [5, 6, 7];
+/** Table rows shown before "Show all". */
+const FIRST_ROWS = 10;
 
 type EventsState = { status: 'loading' } | { status: 'ready'; quakes: Quake[] } | { status: 'error'; error: QuakeError };
 
 @Component({
   selector: 'app-quake-page',
-  imports: [QuakeMapComponent, SiteHeaderComponent],
+  imports: [NgTemplateOutlet, QuakeMapComponent, SiteHeaderComponent, ViewTabsComponent],
+  providers: [DetailScreen],
   templateUrl: './quake-page.component.html',
   styleUrls: ['../shared/page.css', './quake-page.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -47,6 +53,9 @@ export class QuakePageComponent {
   private readonly i18n = inject(I18n);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly t = this.i18n.t;
+  /** On phones, the chosen earthquake as a screen of its own. */
+  protected readonly detail = inject(DetailScreen);
+  protected readonly compact = inject(Viewport).compact;
   private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
   private readonly topbar = viewChild.required(SiteHeaderComponent, { read: ElementRef });
 
@@ -57,7 +66,12 @@ export class QuakePageComponent {
   /** A floor above the period's own minimum magnitude, or null for none. */
   protected readonly minMagnitude = signal<number | null>(null);
   protected readonly sortOrder = signal<QuakeSort>('newest');
-  protected readonly selectedId = signal<string | null>(null);
+  /** The one the reader (or the link) asked for; `selected` falls back to the latest significant one. */
+  protected readonly chosenId = signal<string | null>(null);
+  protected readonly showAll = signal(false);
+  /** Phones show the list or the map, not both. */
+  protected readonly view = signal('list');
+  protected readonly firstRows = FIRST_ROWS;
 
   protected readonly events = signal<EventsState>({ status: 'loading' });
   /** The last good list, kept on screen while a refresh or a period change loads. */
@@ -83,13 +97,24 @@ export class QuakePageComponent {
     const base = this.baseMagnitude();
     return [base, ...MAGNITUDE_STEPS.filter(m => m > base)];
   });
-  protected readonly floor = computed(() => Math.max(this.minMagnitude() ?? 0, PERIODS[this.quakesPeriod()].minMagnitude));
+  /** Phones have no magnitude filter, so one set on a wider window doesn't count there. */
+  protected readonly floor = computed(() =>
+    Math.max((this.compact() ? null : this.minMagnitude()) ?? 0, PERIODS[this.quakesPeriod()].minMagnitude)
+  );
 
   protected readonly visible = computed(() => {
     const floor = this.floor();
     return this.quakes().filter(q => (q.mag ?? 0) >= floor);
   });
   protected readonly sorted = computed(() => sortQuakes(this.visible(), this.sortOrder()));
+  protected readonly tableRows = computed(() => (this.showAll() ? this.sorted() : this.sorted().slice(0, FIRST_ROWS)));
+  protected readonly viewTabs = computed(() => [
+    { id: 'list', label: this.t().views.list, count: this.sorted().length },
+    { id: 'map', label: this.t().views.map }
+  ]);
+  protected readonly backLink = computed<BackLink | null>(() =>
+    this.detail.open() ? { title: this.t().quakes.listHeading, label: this.t().quakes.backToList } : null
+  );
   protected readonly strongest = computed(() => strongest(this.visible()));
 
   private readonly byId = computed(() => {
@@ -99,8 +124,17 @@ export class QuakePageComponent {
     return byId;
   });
   protected readonly selected = computed(() => {
-    const id = this.selectedId();
-    return id ? (this.byId().get(id) ?? null) : null;
+    const id = this.chosenId();
+    const chosen = id ? this.byId().get(id) : null;
+    // Nothing chosen, or not in the catalogue: the latest significant one. A
+    // linked event gets until the list has loaded to turn up.
+    return chosen ?? (id && this.loading() ? null : this.latest());
+  });
+  protected readonly selectedId = computed(() => this.selected()?.id ?? null);
+  /** The detail screen's locator map shows just this one. */
+  protected readonly located = computed(() => {
+    const q = this.selected();
+    return q ? [q] : [];
   });
 
   protected readonly summary = computed(() =>
@@ -133,7 +167,15 @@ export class QuakePageComponent {
     const period = params.get('period');
     if (period && PERIOD_ORDER.includes(period as QuakePeriod)) this.period.set(period as QuakePeriod);
     const event = params.get('event');
-    if (event && /^[a-z0-9]{1,40}$/i.test(event)) this.selectedId.set(event);
+    if (event && /^[a-z0-9]{1,40}$/i.test(event)) this.chosenId.set(event);
+    this.detail.start(this.chosenId() != null);
+    // Back from a phone's detail screen drops ?event=.
+    const stopListening = this.location.onUrlChange(url => {
+      const id = new URLSearchParams(url.split('?')[1] ?? '').get('event');
+      if (id) this.chosenId.set(id);
+      this.detail.sync(id != null);
+    });
+    this.destroyRef.onDestroy(stopListening);
 
     effect(() => this.title.setTitle(this.t().quakes.pageTitle));
 
@@ -173,8 +215,9 @@ export class QuakePageComponent {
   protected select(id: string, reveal = true): void {
     const q = this.byId().get(id);
     if (!q) return;
-    this.selectedId.set(id);
-    this.syncUrl();
+    this.chosenId.set(id);
+    if (this.compact()) this.detail.push(this.query(id));
+    else this.syncUrl();
     this.announcement.set(this.t().quakes.showing(this.magnitude(q.mag), this.place(q)));
     if (reveal) this.revealDetail();
   }
@@ -194,6 +237,14 @@ export class QuakePageComponent {
 
   protected km(km: number | null): string {
     return this.t().quakes.depthKm(formatKm(km, this.i18n.locale()));
+  }
+
+  /** "132 km, intermediate". */
+  protected depthText(q: Quake): string {
+    const depth = depthClass(q.depth);
+    if (!depth) return this.km(q.depth);
+    const t = this.t().quakes;
+    return t.depthWithClass(this.km(q.depth), t.depthClasses[depth].toLocaleLowerCase(this.i18n.locale()));
   }
 
   protected depthOf(q: Quake): DepthClass | null {
@@ -219,6 +270,15 @@ export class QuakePageComponent {
       hourCycle: 'h23',
       timeZoneName: zone ? 'short' : undefined
     }).format(time);
+  }
+
+  protected day(time: number): string {
+    return dateFormat(this.i18n.locale(), { year: 'numeric', month: 'short', day: 'numeric' }).format(time);
+  }
+
+  /** Typed for the template, whose shared blocks take an untyped context. */
+  protected pagerOf(q: Quake): Quake['alert'] {
+    return q.alert;
   }
 
   protected whenUtc(time: number): string {
@@ -286,8 +346,6 @@ export class QuakePageComponent {
         next: latest => {
           this.latest.set(latest);
           this.latestFailed.set(false);
-          // With nothing chosen yet (or a stale ?event=), open on the latest significant quake.
-          if (latest && !this.selected()) this.selectedId.set(latest.id);
         },
         // Keep the last one shown; the headline only says so when there's none.
         error: () => this.latestFailed.set(true)
@@ -313,16 +371,25 @@ export class QuakePageComponent {
     });
   }
 
-  private syncUrl(): void {
-    const params = new URLSearchParams();
-    if (this.period() !== 'year') params.set('period', this.period());
-    const id = this.selectedId();
-    if (id) params.set('event', id);
-    const [path] = this.location.path().split('?');
-    this.location.replaceState(path, params.toString());
+  /** The back link on a phone's detail screen. */
+  protected closeDetail(): void {
+    this.detail.back(this.query(null));
   }
 
-  /** As on the dashboard: on a phone the detail card sits below the map, so bring it into view. */
+  private syncUrl(): void {
+    const [path] = this.location.path().split('?');
+    // On a phone ?event= means its detail screen, so the list leaves it out.
+    this.location.replaceState(path, this.query(this.compact() && !this.detail.open() ? null : this.selectedId()));
+  }
+
+  private query(id: string | null): string {
+    const params = new URLSearchParams();
+    if (this.period() !== 'year') params.set('period', this.period());
+    if (id) params.set('event', id);
+    return params.toString();
+  }
+
+  /** As on the dashboard: the table is a screen below the detail card, so bring the card into view. */
   private revealDetail(): void {
     const el = this.detailPanel()?.nativeElement;
     if (!el) return;

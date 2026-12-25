@@ -19,9 +19,10 @@ Cities are weighted toward the region's recurring burning areas: Riau, Jambi and
 | What | Source | Notes |
 | --- | --- | --- |
 | Air quality | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS global model, ~45 km grid) | Free, no key, CORS-enabled, so the browser calls it directly. Free tier is for non-commercial use; attribution (CC BY 4.0) is in the page footer. |
+| 4-day peaks | Open-Meteo Air Quality API | One extra request for the cities table, on wide windows only. Optional: without it the column shows dashes. |
 | Wind | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Optional: if it fails, the page still loads without wind. |
 | Earthquakes | [USGS ComCat via the FDSN event service](https://earthquake.usgs.gov/fdsnws/event/1/) | Public domain, no key, CORS-enabled. Region: 12°S–25°N, 90–141°E. Each period keeps to a few hundred events: M4.5+ for 30 days, M5+ for a year, M6+ for 10 years, M7+ since 1900. "Significant" is USGS's own `sig` ≥ 600. |
-| Map tiles | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). For heavy traffic, switch `TILE_URL` in `shared/region-map.ts` to a hosted provider and update the CSP. |
+| Base map | [Natural Earth](https://www.naturalearthdata.com/) 1:50m countries | Public domain. Drawn once into `public/basemap.svg` (about 15 kB gzipped) by `tools/build-basemap.mjs`, so the maps make no third-party requests. |
 
 These are **model estimates**, not station readings. The US AQI uses 24-hour averages for particulates, so it lags the
 hourly PM2.5 figure. National indices (Singapore PSI, Malaysia API, Indonesia ISPU, Thailand AQI) are calculated
@@ -53,9 +54,13 @@ src/app/quakes/
   quake-map.component        epicentre circles and the latest-significant target
 src/app/shared/
   navigation.ts              two pages without @angular/router: the path picks the page
-  site-header.component      sticky top bar: brand, section nav, language picker
+  site-header.component      sticky top bar: brand, section nav, language picker; back link on phones' detail screens
+  tab-bar.component          phones' section nav, at the bottom of the screen
+  view-tabs.component        List | Map tabs on phones
+  viewport.ts                whether the window is phone-sized (under 640px)
+  detail-screen.ts           phones' detail screens: history, scroll position and focus
   region-map.ts / .css       Leaflet setup and chrome shared by both maps
-  page.css                   page frame, map/detail/list layout, about, footer
+  page.css                   page frame, map/detail/table layout, phone screens, about, footer
 src/app/i18n/
   i18n.ts                    language detection, lazy loading, the t() signal
   messages/                  one file per language; en.ts defines the shape
@@ -65,6 +70,10 @@ The app is zoneless (`provideZonelessChangeDetection`): signals drive change det
 There's no router: `Navigation` maps the path to a page and uses `Location` for history, and the earthquake page is
 its own lazy chunk (`@defer`). nginx and the Capacitor WebView both serve `index.html` for unknown paths, so
 `/earthquakes` works on reload and as a shared link.
+
+Under 640px each page is a list with a map tab, and a city or earthquake opens as a screen of its own with a history
+entry, so the system Back gesture returns to the list where the reader left it. Wider windows show the map and the
+detail side by side above a table.
 
 ## Languages
 
@@ -87,21 +96,22 @@ relying on it.
 
 ## Design
 
-The UI follows **ACME design system v5.1** (Graphite base, ink primary, Blue interaction), from
-[robertncl/DLS](https://github.com/robertncl/DLS) at `b56be90`. The tokens are custom properties in
+The UI follows **ACME design system v6.0.1** (Graphite base, ink primary, Blue interaction), from
+[robertncl/DLS](https://github.com/robertncl/DLS) at `42d7348`. The tokens are custom properties in
 `src/acme/tokens.css`, the app's single token source; `src/styles.css` holds the base styles and shared controls
-(`.button`, `.field`, `.alert`, `.card`, `.link-button`, `.label`). Components use semantic tokens
-(`--acme-color-*`), never raw hex. The page is light-only.
+(`.button`, `.field`, `.alert`, `.card`, `.table`, `.list`, `.facts`, `.badge`, `.link-button`, the `.heading-*` scale).
+Components use semantic tokens (`--acme-color-*`), never raw hex. Controls grow to 44px or more on touch screens. The
+pages are light-only.
 
 Every colour has one job. Ink (`--acme-color-primary`) fills the one primary button per view; Blue means interactive
-(links, the focus ring, the selected city, the chart's forecast peak); Green, Amber, Red and Blue report status in
+(links, the focus ring) or selected (a city, an earthquake, the chart's forecast peak); Green, Amber, Red and Blue report status in
 alerts; Signal Red signs the ACME wordmark. Everything else is Graphite. Cards are bordered with a soft shadow and
-never nested; recessed bands (table headers, card footers, metric tiles) use `--acme-color-surface`.
+never nested; recessed bands (table headers, card footers, the footer) use `--acme-color-surface`.
 
 US AQI bands use a data-colour extension in `src/acme/aqi.css`, `--acme-color-aqi-<band>` with `-ink` pairs: a lightness ramp from Good
 (green-50) through amber and red to Hazardous (graphite-950). Every AQI fill has a 1px `--acme-color-border-strong`
-edge, because Good is nearly white, and every fill also prints its number and label. Map markers and city tiles are
-clickable and can be red: that red is data, not a control style. Selection is always the Blue ring or tint.
+edge, because Good is nearly white, and every fill also prints its number and label. Map pins and phone list rows are
+clickable and can hold red: that red is data, not a control style. Selection is always the Blue ring or tint.
 
 Type is Inter (400/500/600/700), self-hosted from `src/acme/fonts/` (SIL OFL), with Fontsource's Vietnamese subset
 loaded only for Vietnamese text. Chinese and Thai fall back to system faces.
@@ -138,4 +148,4 @@ The policy lives in two places that must stay in sync: the `<meta>` tag in `src/
 WebView and any static host) and `security-headers.conf` (nginx, which adds `frame-ancestors`). The page has no inline
 scripts. For the same reason critical-CSS inlining is turned off in `angular.json`: it injects an inline script to load
 the stylesheet, and `script-src 'self'` blocks it. Fonts are self-hosted, so `font-src` is `'self'`. If you add a
-third-party origin, add it to both policies.
+third-party origin, add it to both policies. The base map is a local file, so `img-src` needs no map host.

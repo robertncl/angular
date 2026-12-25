@@ -57,13 +57,13 @@ describe('HazeMapComponent', () => {
     expect(markers().map(m => m.dataset['cat'])).toEqual(['unhealthy', 'very-unhealthy', 'none']);
   });
 
-  it('shows colour dots at the regional zoom and keeps the selected city numbered', () => {
-    // The whole region fits well below the zoom where numbered pills appear.
+  it('numbers every city at the regional zoom, with smaller pins on a narrow map', async () => {
+    for (const m of markers()) expect(getComputedStyle(m).fontSize).not.toBe('0px');
+    const wide = markers()[0].offsetWidth;
+    host.style.inlineSize = '360px';
+    await nextFrames();
     expect(host.querySelector('.haze-map')!.classList).toContain('is-compact');
-    const selected = host.querySelector<HTMLElement>('.haze-marker.is-selected')!;
-    expect(getComputedStyle(selected).fontSize).not.toBe('0px');
-    const other = markers().find(m => !m.classList.contains('is-selected'))!;
-    expect(getComputedStyle(other).fontSize).toBe('0px');
+    expect(markers()[0].offsetWidth).toBeLessThan(wide);
   });
 
   it('highlights the selected city', async () => {

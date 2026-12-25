@@ -44,6 +44,13 @@ export class Navigation {
     window.scrollTo({ top: 0 });
   }
 
+  /** Follow a link to `page` in place; modified clicks still open a new tab or window. */
+  follow(event: MouseEvent, page: Page): void {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.go(page);
+  }
+
   /**
    * True once after an in-app navigation, so the arriving page moves focus to
    * its content (as a full page load would reset it) — and not on first load,

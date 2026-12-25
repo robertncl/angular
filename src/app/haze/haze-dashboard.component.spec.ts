@@ -2,7 +2,7 @@ import type { MockInstance } from 'vitest';
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
@@ -10,6 +10,7 @@ import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
 import { AIR_QUALITY_API, CityReading, WEATHER_API } from './air-quality.service';
 import { CITIES, City } from './cities';
 import { I18n } from '../i18n/i18n';
+import { Viewport } from '../shared/viewport';
 import { HazeDashboardComponent, backoff, planNextRefresh } from './haze-dashboard.component';
 
 const NOW_S = Math.floor(Date.now() / 1000 / 3600) * 3600;
@@ -55,6 +56,8 @@ describe('HazeDashboardComponent', () => {
   let http: HttpTestingController;
   let location: SpyLocation;
   let el: HTMLElement;
+  /** The test browser's window is phone-sized, so the layout is set here. */
+  const compact = signal(false);
 
   beforeEach(() => {
     try {
@@ -62,9 +65,16 @@ describe('HazeDashboardComponent', () => {
     } catch {
       // ignore
     }
+    compact.set(false);
     TestBed.configureTestingModule({
       imports: [HazeDashboardComponent],
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideLocationMocks()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideLocationMocks(),
+        { provide: Viewport, useValue: { compact } }
+      ],
       // Keep the Leaflet map out of these tests; it has its own spec.
       deferBlockBehavior: DeferBlockBehavior.Manual
     });
@@ -92,8 +102,12 @@ describe('HazeDashboardComponent', () => {
 
   function outlookRequest(city: City): TestRequest {
     return http.expectOne(
-      req => req.url === AIR_QUALITY_API && req.params.has('hourly') && req.params.get('latitude') === String(city.lat)
+      req => req.url === AIR_QUALITY_API && req.params.has('past_days') && req.params.get('latitude') === String(city.lat)
     );
+  }
+
+  function peaksRequest(): TestRequest {
+    return http.expectOne(req => req.url === AIR_QUALITY_API && req.params.has('forecast_hours'));
   }
 
   async function loadAll(): Promise<void> {
@@ -102,14 +116,16 @@ describe('HazeDashboardComponent', () => {
     air.flush(currentAir(CITIES));
     wind.flush(currentWind(CITIES));
     await fixture.whenStable();
+    if (!compact()) peaksRequest().flush(CITIES.map(c => hourly((AQI[c.id] ?? 60) + 10)));
+    await fixture.whenStable();
   }
 
   function city(id: string): City {
     return CITIES.find(c => c.id === id)!;
   }
 
-  function rows(): HTMLButtonElement[] {
-    return Array.from(el.querySelectorAll<HTMLButtonElement>('.city-row'));
+  function rows(): HTMLElement[] {
+    return Array.from(el.querySelectorAll<HTMLElement>('.city-row'));
   }
 
   function rowNames(): string[] {
@@ -124,7 +140,31 @@ describe('HazeDashboardComponent', () => {
     expect(el.querySelector('.overview__headline')?.textContent).toContain(`Unhealthy air in 3 of ${CITIES.length} cities`);
     expect(el.querySelector('.overview__worst')?.textContent).toContain('Palangka Raya');
     expect(rowNames().slice(0, 3)).toEqual(['Palangka Raya', 'Pekanbaru', 'Singapore']);
+    // The table opens on the ten worst.
+    expect(rows().length).toBe(10);
+    el.querySelector<HTMLButtonElement>('.show-all')!.click();
+    await fixture.whenStable();
     expect(rows().length).toBe(CITIES.length);
+    expect(el.querySelector('.show-all')?.textContent).toContain('first 10');
+  });
+
+  it('adds each city’s 4-day peak, and does without when that request fails', async () => {
+    await loadAll();
+    outlookRequest(city('singapore')).flush(hourly(164));
+    await fixture.whenStable();
+    expect(rows()[0].textContent).toContain('255 Very unhealthy');
+
+    el.querySelector<HTMLButtonElement>('.page-head__actions button')!.click();
+    await fixture.whenStable();
+    const next = currentRequests();
+    next.air.flush(currentAir(CITIES).map(r => ({ ...r, current: { ...r.current, time: NOW_S + 3600 } })));
+    next.wind.flush(currentWind(CITIES));
+    await fixture.whenStable();
+    outlookRequest(city('singapore')).flush(hourly(164));
+    peaksRequest().error(new ProgressEvent('error'), { status: 0 });
+    await fixture.whenStable();
+    expect(rows()[0].querySelector('td:last-child')?.textContent?.trim()).toBe('–');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('shows the default city, with advice, wind and a daily outlook', async () => {
@@ -150,6 +190,7 @@ describe('HazeDashboardComponent', () => {
 
     rows()
       .find(r => r.textContent!.includes('Pekanbaru'))!
+      .querySelector('button')!
       .click();
     await fixture.whenStable();
     outlookRequest(city('pekanbaru')).flush(hourly(178));
@@ -157,7 +198,7 @@ describe('HazeDashboardComponent', () => {
 
     expect(el.querySelector('.detail__city')?.textContent).toContain('Pekanbaru');
     expect(el.textContent).toContain('Thick haze');
-    expect(rows().find(r => r.getAttribute('aria-current') === 'true')?.textContent).toContain('Pekanbaru');
+    expect(el.querySelector('.city-row.is-selected [aria-current="true"]')?.textContent).toContain('Pekanbaru');
     expect(location.urlChanges).toContain('replace: ?city=pekanbaru');
     expect(localStorage.getItem('hazewatch.city')).toBe('pekanbaru');
     expect(el.querySelector('.announcer[aria-live="polite"]')?.textContent).toContain('Showing Pekanbaru: US AQI 178, Unhealthy.');
@@ -234,9 +275,11 @@ describe('HazeDashboardComponent', () => {
     retry.air.flush(currentAir(CITIES));
     retry.wind.flush(currentWind(CITIES));
     await fixture.whenStable();
+    peaksRequest().flush(CITIES.map(() => hourly(60)));
+    await fixture.whenStable();
 
     expect(el.querySelector('[role="alert"]')).toBeNull();
-    expect(rows().length).toBe(CITIES.length);
+    expect(rows().length).toBe(10);
   });
 
   it('offers a retry when only the forecast fails', async () => {
@@ -343,6 +386,65 @@ describe('HazeDashboardComponent', () => {
       wind.flush(currentWind(CITIES));
       await fixture.whenStable();
       expect(el.querySelector('[role="alert"]')).toBeNull();
+      peaksRequest().flush(CITIES.map(() => hourly(60)));
+    });
+  });
+
+  describe('on a phone', () => {
+    beforeEach(() => compact.set(true));
+
+    const list = () => el.querySelector<HTMLElement>('.screen')!;
+    const click = async (selector: string) => {
+      el.querySelector<HTMLElement>(selector)!.click();
+      await fixture.whenStable();
+    };
+
+    it('lists every city, without fetching what the list doesn’t show', async () => {
+      await loadAll();
+      expect(rows().length).toBe(CITIES.length);
+      expect(el.querySelector('table')).toBeNull();
+      expect(el.querySelectorAll('.legend__item').length).toBe(4);
+      expect(TestBed.inject(Title).getTitle()).not.toContain('Singapore');
+      // afterEach verifies no forecast or peaks request was made.
+    });
+
+    it('opens a city as its own screen, and Back returns to the list', async () => {
+      await loadAll();
+      rows()[1].click();
+      await fixture.whenStable();
+      outlookRequest(city('pekanbaru')).flush(hourly(178));
+      await fixture.whenStable();
+
+      expect(location.urlChanges.at(-1)).toBe('?city=pekanbaru');
+      expect(list().hidden).toBe(true);
+      expect(el.querySelector('h1#detail-title')?.textContent).toContain('Pekanbaru');
+      expect(el.querySelector('app-aqi-chart')).toBeTruthy();
+      expect(TestBed.inject(Title).getTitle()).toContain('Pekanbaru');
+
+      location.back();
+      await fixture.whenStable();
+      expect(list().hidden).toBe(false);
+      expect(el.querySelector('#detail-title')).toBeNull();
+      expect(rows().length).toBe(CITIES.length);
+    });
+
+    it('opens a linked city directly, with a way to the list', async () => {
+      location.setInitialPath('?city=chiang-mai');
+      await loadAll();
+      outlookRequest(city('chiang-mai')).flush(hourly(35));
+      await fixture.whenStable();
+      expect(el.querySelector('.detail__city')?.textContent).toContain('Chiang Mai');
+
+      await click('.bar__back');
+      expect(list().hidden).toBe(false);
+      expect(location.urlChanges.at(-1)).not.toContain('city=');
+    });
+
+    it('switches between the list and the map', async () => {
+      await loadAll();
+      await click('#cities-tab-map');
+      expect(rows().length).toBe(0);
+      expect(el.querySelector('#cities-panel-map')?.getAttribute('aria-labelledby')).toBe('cities-tab-map');
     });
   });
 });

@@ -6,7 +6,6 @@
  */
 export const en = {
   appName: 'Haze Watch',
-  tagline: 'Southeast Asia air quality',
   pageTitle: 'Haze Watch · Southeast Asia air quality',
   cityPageTitle: (city: string, aqi: string, category: string) => `${city}: US AQI ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Skip to main content',
@@ -28,8 +27,6 @@ export const en = {
     unexpected: 'Something went wrong while loading air-quality data.'
   },
 
-  overviewLabel: 'Regional overview',
-  overviewMeta: (cities: number) => `${cities} cities · US AQI`,
   worstRightNow: 'Worst right now:',
   loadingOverview: (cities: number) => `Loading the latest readings for ${cities} cities…`,
   readingsUnavailable: 'Air-quality readings are unavailable',
@@ -40,13 +37,13 @@ export const en = {
   legendLabel: 'Number of cities in each US AQI category',
   cityCount: (n: number): string => (n === 1 ? ' city' : ' cities'),
 
-  mapTitle: 'Map · US AQI by city',
+  mapTitle: 'US AQI by city',
   mapLabel: 'Map of US AQI by city',
   mapLoading: 'Loading map…',
-  mapHint: 'Markers show US AQI. Select one, or a city in the list, for details and a 4-day forecast.',
+  mapHint: 'Select a city for its reading and 4-day forecast.',
+  mapHintPins: 'Markers show US AQI. Select one for details and a 4-day forecast.',
   mapAttribution: 'Base map',
 
-  selectedCity: 'Selected city',
   modelEstimate: (time: string) =>
     `Model estimate for ${time}. The AQI averages particles over the past 24 hours, so it can stay high for a while after the air clears.`,
   healthAdvice: 'Health advice',
@@ -59,6 +56,7 @@ export const en = {
   windUnavailable: 'Not available',
   windCalm: 'Calm',
   windFrom: (kmh: number, direction: string) => `${kmh} km/h from the ${direction}`,
+  windShort: (kmh: number, direction: string) => `${kmh} km/h ${direction}`,
   ozone: 'Ozone',
   carbonMonoxide: 'Carbon monoxide',
   noReading: 'No reading is available for this city right now.',
@@ -73,13 +71,13 @@ export const en = {
   forecastError: 'Couldn’t load the forecast',
 
   chartTitle: 'Hourly US AQI',
+  chartTitleIn: (city: string) => `Hourly US AQI in ${city}`,
   chartRange: 'Past 2 days and 4-day forecast.',
   chartAriaTitle: 'Hourly US AQI chart.',
   chartNow: (reading: string) => `Now ${reading}.`,
   chartForecastPeak: (reading: string, when: string) => `Forecast peak ${reading} on ${when}.`,
   chartNowLabel: 'Now',
   chartPeakLabel: (aqi: string, when: string) => `Peak ${aqi} · ${when}`,
-  chartHint: 'Point at the chart to read an hour.',
   chartKeyHistory: 'Modelled history',
   chartKeyForecast: 'Forecast',
   chartKeyPeak: 'Forecast peak',
@@ -97,6 +95,14 @@ export const en = {
       { worst: 'worst air first', best: 'cleanest air first', name: 'A–Z' }[order]
     }`,
   noCitiesMatch: 'No cities match this filter.',
+  tableCaption: 'Current readings by city',
+  windColumn: 'Wind from',
+  peak4Day: '4-day peak',
+  showAllCities: (n: number) => `Show all ${n} cities`,
+  showFirst: (n: number) => `Show the first ${n}`,
+  views: { label: 'City view', list: 'List', map: 'Map' },
+  backToCities: 'Back to cities',
+  rightNow: 'Right now',
 
   showing: (city: string, aqi: string, category: string) => `Showing ${city}: US AQI ${aqi}, ${category}.`,
   showingNoData: (city: string) => `Showing ${city}.`,
@@ -119,11 +125,10 @@ export const en = {
   },
   footerDataBefore: 'Air-quality and wind data by ',
   footerDataAfter:
-    ' (CC BY 4.0), generated using Copernicus Atmosphere Monitoring Service information. Map data © OpenStreetMap contributors.',
+    ' (CC BY 4.0), generated using Copernicus Atmosphere Monitoring Service information. Base map: Natural Earth.',
   footerDisclaimer: 'Not an official advisory. Follow the guidance of your local authorities.',
 
   quakes: {
-    tagline: 'Southeast Asia earthquakes',
     pageTitle: 'Earthquakes in Southeast Asia · Haze Watch',
     loading: 'Loading earthquakes…',
     updated: (time: string) => `Updated ${time}`,
@@ -141,6 +146,7 @@ export const en = {
     latestNone: 'No significant earthquakes found for the region',
     latestUnavailable: 'Couldn’t load the latest significant earthquake',
     latestShow: 'Show on map',
+    seeDetails: 'See details',
     unknownPlace: 'Location not named',
 
     summary: (n: number, mag: string, period: 'month' | 'year' | 'decade' | 'century') =>
@@ -149,9 +155,9 @@ export const en = {
       }`,
     strongest: 'Strongest:',
 
-    mapTitle: 'Map · Epicentres by magnitude and depth',
+    mapTitle: 'Epicentres by magnitude and depth',
     mapLabel: 'Map of earthquake epicentres',
-    mapHint: 'Circles are sized by magnitude and coloured by depth. Select one, or an earthquake in the list, for details.',
+    mapHint: 'Bigger circles are stronger earthquakes. Select one for details.',
     keyLabel: 'Map key',
     depthClasses: { shallow: 'Shallow', intermediate: 'Intermediate', deep: 'Deep' },
     depthRanges: { shallow: 'under 70 km', intermediate: '70–300 km', deep: '300 km or more' },
@@ -164,6 +170,7 @@ export const en = {
     magnitudeType: (type: string) => `Scale: ${type}`,
     depth: 'Depth',
     depthKm: (km: string) => `${km} km`,
+    depthWithClass: (km: string, depthClass: string) => `${km}, ${depthClass}`,
     time: 'Time',
     timeUtc: (time: string) => `${time} UTC`,
     epicentre: 'Epicentre',
@@ -179,7 +186,7 @@ export const en = {
     pagerNone: 'No estimate issued',
     tsunamiTitle: 'Ocean-region event',
     tsunamiNote:
-      'USGS flags large earthquakes at sea. The flag doesn’t mean a tsunami occurred — your national tsunami warning centre is the authority.',
+      'USGS flags large earthquakes at sea. The flag doesn’t mean a tsunami occurred. Your national tsunami warning centre is the authority.',
     felt: 'Felt reports',
     feltCount: (n: number) => `${n} ${n === 1 ? 'person' : 'people'} reported feeling it`,
     feltNone: 'None yet',
@@ -193,9 +200,13 @@ export const en = {
     magnitudeAtLeast: (mag: string) => `${mag} or more`,
     sortNewest: 'Newest first',
     sortStrongest: 'Strongest first',
-    listSummary: (n: number, order: 'newest' | 'strongest') =>
-      `${n} ${n === 1 ? 'earthquake' : 'earthquakes'}, ${order === 'newest' ? 'newest first' : 'strongest first'}`,
     noneMatch: 'No earthquakes match this filter.',
+    tableCaption: 'Earthquakes in the chosen period',
+    place: 'Place',
+    feltBy: 'Felt by',
+    showAll: (n: number) => `Show all ${n} earthquakes`,
+    viewLabel: 'Earthquake view',
+    backToList: 'Back to earthquakes',
     showing: (mag: string, place: string) => `Showing magnitude ${mag}, ${place}.`,
 
     aboutHeading: 'About this data',
@@ -212,7 +223,7 @@ export const en = {
       usgsMap: 'USGS: latest earthquakes worldwide',
       pager: 'USGS PAGER: impact estimates'
     },
-    footerData: 'Earthquake data: U.S. Geological Survey (public domain). Map data © OpenStreetMap contributors.',
+    footerData: 'Earthquake data: U.S. Geological Survey (public domain). Base map: Natural Earth.',
     footerDisclaimer: 'Not a warning service. In an emergency, follow your national agency and local authorities.'
   },
 

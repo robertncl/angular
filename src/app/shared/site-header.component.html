@@ -1,37 +1,55 @@
 <a class="skip-link visually-hidden" href="#content" (click)="skipToContent($event)">{{ t().skipToContent }}</a>
 
-<header class="topbar__inner">
-  <div class="brand">
-    <span class="wordmark"><span class="wordmark__mark" aria-hidden="true">A</span>ACME</span>
-    <span class="brand__divider" aria-hidden="true"></span>
-    <div class="brand__title">
-      <h1 class="brand__name">{{ t().appName }}</h1>
-      <p class="brand__tag">{{ tagline() }}</p>
+<header class="bar">
+  @if (back(); as b) {
+    <button type="button" class="button button--ghost button--icon bar__back" [attr.aria-label]="b.label" (click)="goBack.emit()">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <span class="card-title bar__title">{{ b.title }}</span>
+  } @else {
+    <div class="brand">
+      <a class="wordmark" [href]="nav.href('haze')" (click)="nav.follow($event, 'haze')">
+        <span class="wordmark__mark" aria-hidden="true">A</span>ACME
+      </a>
+      <span class="brand__divider" aria-hidden="true"></span>
+      <span class="card-title brand__name">{{ t().appName }}</span>
     </div>
-  </div>
 
-  <nav class="sections" [attr.aria-label]="t().nav.label">
-    <ul role="list">
+    <nav class="sections" [attr.aria-label]="t().nav.label">
       @for (page of pages; track page) {
-        <li>
-          <a [href]="nav.href(page)" [attr.aria-current]="nav.page() === page ? 'page' : null" (click)="go($event, page)">{{
-            t().nav[page]
-          }}</a>
-        </li>
+        <a [href]="nav.href(page)" [attr.aria-current]="nav.page() === page ? 'page' : null" (click)="nav.follow($event, page)">{{
+          t().nav[page]
+        }}</a>
       }
-    </ul>
-  </nav>
+    </nav>
+  }
 
-  <div class="topbar__actions">
-    <ng-content select="[status]" />
+  <div class="bar__actions">
     <div class="field language">
       <label for="language" class="visually-hidden">{{ t().language }}</label>
+      <!-- On phones the picker shows as this globe; the select lies over it, unseen but still the control. -->
+      <svg class="icon language__globe" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
+      </svg>
       <select id="language" (change)="setLanguage($event)">
         @for (l of languages; track l.code) {
           <option [value]="l.code" [attr.lang]="l.htmlLang" [selected]="lang() === l.code">{{ l.nativeName }}</option>
         }
       </select>
     </div>
-    <ng-content />
+    <button
+      type="button"
+      class="button button--ghost button--icon bar__refresh"
+      [attr.aria-label]="t().refresh"
+      [attr.aria-busy]="busy()"
+      (click)="refresh.emit()"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+        <path d="M20 4v5h-5" />
+      </svg>
+    </button>
   </div>
 </header>

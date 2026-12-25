@@ -3,7 +3,6 @@ import type { Messages } from './en';
 /** Bahasa Melayu */
 export const ms: Messages = {
   appName: 'Haze Watch',
-  tagline: 'Kualiti udara Asia Tenggara',
   pageTitle: 'Haze Watch · Kualiti udara Asia Tenggara',
   cityPageTitle: (city, aqi, category) => `${city}: AQI AS ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Langkau ke kandungan utama',
@@ -25,8 +24,6 @@ export const ms: Messages = {
     unexpected: 'Berlaku ralat semasa memuatkan data kualiti udara.'
   },
 
-  overviewLabel: 'Gambaran serantau',
-  overviewMeta: cities => `${cities} bandar · AQI AS`,
   worstRightNow: 'Paling teruk sekarang:',
   loadingOverview: cities => `Memuatkan bacaan terkini untuk ${cities} bandar…`,
   readingsUnavailable: 'Bacaan kualiti udara tidak tersedia',
@@ -37,13 +34,13 @@ export const ms: Messages = {
   legendLabel: 'Bilangan bandar dalam setiap kategori AQI AS',
   cityCount: () => ' bandar',
 
-  mapTitle: 'Peta · AQI AS mengikut bandar',
+  mapTitle: 'AQI AS mengikut bandar',
   mapLabel: 'Peta AQI AS mengikut bandar',
   mapLoading: 'Memuatkan peta…',
-  mapHint: 'Penanda menunjukkan AQI AS. Pilih penanda atau bandar dalam senarai untuk butiran dan ramalan 4 hari.',
+  mapHint: 'Pilih bandar untuk melihat bacaan dan ramalan 4 hari.',
+  mapHintPins: 'Penanda menunjukkan AQI AS. Pilih satu untuk butiran dan ramalan 4 hari.',
   mapAttribution: 'Peta asas',
 
-  selectedCity: 'Bandar dipilih',
   modelEstimate: time =>
     `Anggaran model untuk ${time}. AQI dikira daripada purata zarahan dalam 24 jam lalu, jadi bacaan boleh kekal tinggi untuk seketika selepas udara pulih.`,
   healthAdvice: 'Nasihat kesihatan',
@@ -56,6 +53,7 @@ export const ms: Messages = {
   windUnavailable: 'Tidak tersedia',
   windCalm: 'Tenang',
   windFrom: (kmh, direction) => `${kmh} km/j dari ${direction}`,
+  windShort: (kmh, direction) => `${kmh} km/j ${direction}`,
   ozone: 'Ozon',
   carbonMonoxide: 'Karbon monoksida',
   noReading: 'Tiada bacaan untuk bandar ini buat masa ini.',
@@ -70,13 +68,13 @@ export const ms: Messages = {
   forecastError: 'Tidak dapat memuatkan ramalan',
 
   chartTitle: 'AQI AS setiap jam',
+  chartTitleIn: city => `AQI AS setiap jam di ${city}`,
   chartRange: '2 hari lalu dan ramalan 4 hari.',
   chartAriaTitle: 'Carta AQI AS setiap jam.',
   chartNow: reading => `Kini ${reading}.`,
   chartForecastPeak: (reading, when) => `Puncak ramalan ${reading} pada ${when}.`,
   chartNowLabel: 'Kini',
   chartPeakLabel: (aqi, when) => `Puncak ${aqi} · ${when}`,
-  chartHint: 'Halakan ke carta untuk membaca nilai sejam.',
   chartKeyHistory: 'Sejarah model',
   chartKeyForecast: 'Ramalan',
   chartKeyPeak: 'Puncak ramalan',
@@ -92,6 +90,14 @@ export const ms: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${n} di ${country}` : `${n} bandar`}, ${{ worst: 'udara paling teruk dahulu', best: 'udara paling bersih dahulu', name: 'A–Z' }[order]}`,
   noCitiesMatch: 'Tiada bandar yang sepadan dengan penapis ini.',
+  tableCaption: 'Bacaan semasa mengikut bandar',
+  windColumn: 'Angin dari',
+  peak4Day: 'Puncak 4 hari',
+  showAllCities: n => `Tunjukkan semua ${n} bandar`,
+  showFirst: n => `Tunjukkan ${n} yang pertama`,
+  views: { label: 'Paparan bandar', list: 'Senarai', map: 'Peta' },
+  backToCities: 'Kembali ke senarai bandar',
+  rightNow: 'Sekarang',
 
   showing: (city, aqi, category) => `Memaparkan ${city}: AQI AS ${aqi}, ${category}.`,
   showingNoData: city => `Memaparkan ${city}.`,
@@ -114,11 +120,10 @@ export const ms: Messages = {
   },
   footerDataBefore: 'Data kualiti udara dan angin oleh ',
   footerDataAfter:
-    ' (CC BY 4.0), dijana menggunakan maklumat Copernicus Atmosphere Monitoring Service. Data peta © penyumbang OpenStreetMap.',
+    ' (CC BY 4.0), dijana menggunakan maklumat Copernicus Atmosphere Monitoring Service. Peta asas: Natural Earth.',
   footerDisclaimer: 'Bukan nasihat rasmi. Ikut panduan pihak berkuasa tempatan anda.',
 
   quakes: {
-    tagline: 'Gempa bumi Asia Tenggara',
     pageTitle: 'Gempa bumi di Asia Tenggara · Haze Watch',
     loading: 'Memuatkan data gempa bumi…',
     updated: time => `Dikemas kini ${time}`,
@@ -136,6 +141,7 @@ export const ms: Messages = {
     latestNone: 'Tiada gempa bumi ketara ditemui bagi rantau ini',
     latestUnavailable: 'Tidak dapat memuatkan gempa bumi ketara terkini',
     latestShow: 'Tunjukkan pada peta',
+    seeDetails: 'Lihat butiran',
     unknownPlace: 'Lokasi tidak dinamakan',
 
     summary: (n, mag, period) =>
@@ -144,9 +150,9 @@ export const ms: Messages = {
       }`,
     strongest: 'Paling kuat:',
 
-    mapTitle: 'Peta · Episentrum mengikut magnitud dan kedalaman',
+    mapTitle: 'Episentrum mengikut magnitud dan kedalaman',
     mapLabel: 'Peta episentrum gempa bumi',
-    mapHint: 'Saiz bulatan menunjukkan magnitud dan warnanya menunjukkan kedalaman. Pilih satu, atau gempa bumi dalam senarai, untuk butirannya.',
+    mapHint: 'Bulatan yang lebih besar bermaksud gempa bumi yang lebih kuat. Pilih satu untuk butirannya.',
     keyLabel: 'Petunjuk peta',
     depthClasses: { shallow: 'Cetek', intermediate: 'Pertengahan', deep: 'Dalam' },
     depthRanges: { shallow: 'kurang daripada 70 km', intermediate: '70–300 km', deep: '300 km atau lebih' },
@@ -159,6 +165,7 @@ export const ms: Messages = {
     magnitudeType: type => `Skala: ${type}`,
     depth: 'Kedalaman',
     depthKm: km => `${km} km`,
+    depthWithClass: (km, depthClass) => `${km}, ${depthClass}`,
     time: 'Masa',
     timeUtc: time => `${time} UTC`,
     epicentre: 'Episentrum',
@@ -188,8 +195,13 @@ export const ms: Messages = {
     magnitudeAtLeast: mag => `${mag} atau lebih`,
     sortNewest: 'Terbaharu dahulu',
     sortStrongest: 'Paling kuat dahulu',
-    listSummary: (n, order) => `${n} gempa bumi, ${order === 'newest' ? 'terbaharu dahulu' : 'paling kuat dahulu'}`,
     noneMatch: 'Tiada gempa bumi yang sepadan dengan penapis ini.',
+    tableCaption: 'Gempa bumi dalam tempoh yang dipilih',
+    place: 'Lokasi',
+    feltBy: 'Dirasai oleh',
+    showAll: n => `Tunjukkan semua ${n} gempa bumi`,
+    viewLabel: 'Paparan gempa bumi',
+    backToList: 'Kembali ke senarai gempa bumi',
     showing: (mag, place) => `Menunjukkan magnitud ${mag}, ${place}.`,
 
     aboutHeading: 'Tentang data ini',
@@ -206,7 +218,7 @@ export const ms: Messages = {
       usgsMap: 'USGS: gempa bumi terkini di seluruh dunia',
       pager: 'USGS PAGER: anggaran impak'
     },
-    footerData: 'Data gempa bumi: Kajian Geologi Amerika Syarikat (domain awam). Data peta © penyumbang OpenStreetMap.',
+    footerData: 'Data gempa bumi: Kajian Geologi Amerika Syarikat (domain awam). Peta asas: Natural Earth.',
     footerDisclaimer: 'Bukan perkhidmatan amaran. Dalam kecemasan, ikut agensi kebangsaan dan pihak berkuasa tempatan anda.'
   },
 
