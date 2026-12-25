@@ -15,23 +15,21 @@
   border: 0;
 }
 
-/* AQI markers: the band fill and ink, a 1px border-strong edge (Good is
-   nearly white), the number in tabular figures.
-   Known exception to "red on a control means destructive": markers are
-   clickable and the worse bands fill them red. That red is data (the AQI
-   ramp), not a button style; selection is the Blue ring, never red. */
+/* AQI pins: the band fill and ink, a 1px border-strong edge (Good is nearly
+   white), the number in tabular figures.
+   Known exception to "red on a control means destructive": pins are clickable
+   and the worse bands fill them red. That red is data (the AQI ramp), not a
+   button style; selection is the Blue ring, never red. */
 .haze-map .haze-marker {
   position: absolute;
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  min-inline-size: 32px;
-  min-block-size: 24px;
-  padding-inline: 6px;
+  inline-size: 32px;
+  block-size: 32px;
   border: 1px solid var(--acme-color-border-strong);
-  border-radius: var(--acme-radius-sm);
+  border-radius: var(--acme-radius-full);
   background: var(--cat);
-  box-shadow: var(--acme-shadow-sm);
   color: var(--cat-ink);
   font-size: var(--acme-text-xs);
   font-weight: 600;
@@ -45,21 +43,31 @@
   box-shadow: var(--acme-shadow-md);
 }
 
-/* Selection is interaction: the Blue ring, as on the selected list row. */
+/* Selection is interaction: the Blue ring, as on a selected earthquake. */
 .haze-map .haze-marker.is-selected {
-  outline: 2px solid var(--acme-color-selected);
-  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--acme-color-canvas),
+    0 0 0 5px var(--acme-color-selected);
 }
 
-/* Zoomed out, numbered markers would pile up: show small swatches, and keep
-   the number only on the selected city. Hover tooltips still carry the value. */
-.haze-map.is-compact .haze-marker:not(.is-selected) {
-  min-inline-size: 0;
-  min-block-size: 0;
-  inline-size: 14px;
-  block-size: 14px;
-  padding: 0;
-  font-size: 0;
+.haze-map.is-compact .haze-marker {
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+/* Country names, under the pins. */
+.haze-map .haze-map__country {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.haze-map.is-compact .haze-map__country {
+  display: none;
 }
 
 @media (forced-colors: active) {
@@ -68,6 +76,7 @@
   }
 
   .haze-map .haze-marker.is-selected {
-    outline-color: Highlight;
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 }

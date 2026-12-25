@@ -1,5 +1,5 @@
 /*
- * Global base styles and shared controls, in ACME design system v5
+ * Global base styles and shared controls, in ACME design system v6
  * (Graphite + ink primary + Blue interaction). Tokens live in
  * acme/tokens.css; components use the semantic tokens, never raw hex.
  * Light theme only.
@@ -10,10 +10,8 @@
 @import './acme/aqi.css';
 
 :root {
-  /* Page side padding; cqi resolves against the dashboard's container. */
-  --page-pad: clamp(16px, 4cqi, 24px);
+  /* The content column, not counting the gutters either side of it. */
   --page-max: 1200px;
-  --chart-band-opacity: 0.32;
 
   /* How much of the window the top bar covers while scrolling: its measured
      height where it sticks, only the status-bar inset where it doesn't. */
@@ -27,9 +25,9 @@
   --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 
-/* Phones, upright or sideways: the bar scrolls away (see
+/* Short windows, such as a phone held sideways: the bar scrolls away (see
    site-header.component.css; keep the two queries the same). */
-@media (max-width: 600px), (max-height: 500px) {
+@media (max-height: 500px) {
   :root {
     --topbar-cover: var(--safe-top);
   }
@@ -81,6 +79,13 @@ html {
   text-size-adjust: 100%;
   /* Anything scrolled into view lands below the sticky top bar. */
   scroll-padding-block-start: calc(var(--topbar-cover) + 16px);
+}
+
+/* On phones the tab bar covers the bottom edge as well. */
+@media (max-width: 639.98px) {
+  html {
+    scroll-padding-block-end: calc(3.5rem + var(--safe-bottom) + 8px);
+  }
 }
 
 body {
@@ -149,18 +154,63 @@ select {
 
 /* --- Type -------------------------------------------------------------- */
 
-/* Small UI label: 12px/500, sentence case, muted. */
-.label {
-  color: var(--acme-color-text-muted);
-  font-size: var(--acme-text-xs);
-  font-weight: 500;
-  line-height: var(--acme-leading-snug);
+/* The heading steps this app uses. Every heading element takes one. */
+.heading-1 {
+  font-size: var(--acme-text-4xl);
+  letter-spacing: var(--acme-tracking-tight);
 }
 
-/* Section heading at 20px. */
-.heading-section {
+.heading-2 {
+  font-size: var(--acme-text-3xl);
+  letter-spacing: var(--acme-tracking-tight);
+}
+
+.heading-3 {
   font-size: var(--acme-text-xl);
   letter-spacing: var(--acme-tracking-snug);
+}
+
+.heading-4 {
+  font-size: var(--acme-text-lg);
+  letter-spacing: var(--acme-tracking-snug);
+}
+
+.card-title {
+  font-size: var(--acme-text-md);
+  font-weight: 600;
+  line-height: var(--acme-leading-snug);
+  letter-spacing: var(--acme-tracking-snug);
+}
+
+/* A phone's page and detail titles. */
+@media (max-width: 639.98px) {
+  .heading-1 {
+    font-size: var(--acme-text-2xl);
+  }
+}
+
+/* The one big number on a page: an AQI or a magnitude. */
+.display {
+  font-size: var(--acme-text-5xl);
+  font-weight: 600;
+  line-height: var(--acme-leading-tight);
+  letter-spacing: var(--acme-tracking-tight);
+}
+
+.ui {
+  font-size: var(--acme-text-sm);
+}
+
+.caption {
+  font-size: var(--acme-text-xs);
+}
+
+.muted {
+  color: var(--acme-color-text-muted);
+}
+
+.subtle {
+  color: var(--acme-color-text-subtle);
 }
 
 /* Inline 24px-grid icons: 2px round stroke in currentColor, always beside a word. */
@@ -182,7 +232,7 @@ select {
   align-items: center;
   justify-content: center;
   gap: var(--acme-space-2);
-  min-block-size: 2.5rem;
+  min-block-size: var(--acme-control-md);
   padding-inline: var(--acme-space-4);
   border: 1px solid transparent;
   border-radius: var(--acme-radius-md);
@@ -236,6 +286,70 @@ select {
   background: var(--acme-color-surface-hover);
 }
 
+/* Quiet, for icon buttons in the top bar. */
+.button--ghost {
+  color: var(--acme-color-text-muted);
+}
+
+.button--ghost:hover {
+  background: var(--acme-color-surface-hover);
+  color: var(--acme-color-text);
+}
+
+.button--sm {
+  min-block-size: var(--acme-control-sm);
+  padding-inline: var(--acme-space-3);
+  font-size: var(--acme-text-xs);
+}
+
+/* Square at the control height; always carries an aria-label. */
+.button--icon {
+  min-inline-size: var(--acme-control-md);
+  padding: 0;
+}
+
+.button--icon .icon {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* Busy: the label stays and a spinner takes the icon's place. With reduced
+   motion the ring stands still. */
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.button[aria-busy='true'] > .icon {
+  display: none;
+}
+
+.button[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+}
+
+.button--icon[aria-busy='true']::before {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button[aria-busy='true']::before {
+    animation: spin calc(var(--acme-duration-deliberate) * 2) linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
 /* Disabled is a flat recessed fill, never opacity. */
 .button:disabled,
 .button:disabled:hover,
@@ -282,15 +396,15 @@ select {
 }
 
 .field select {
-  min-block-size: 2.5rem;
-  min-inline-size: 180px;
+  min-block-size: var(--acme-control-md);
+  min-inline-size: 0;
   padding-inline: var(--acme-space-3);
   border: 1px solid var(--acme-color-border-strong);
   border-radius: var(--acme-radius-md);
   background-color: var(--acme-color-surface-raised);
   box-shadow: var(--acme-shadow-sm);
   color: var(--acme-color-text);
-  font-size: var(--acme-text-sm);
+  font-size: var(--acme-input-text);
   line-height: var(--acme-leading-normal);
   cursor: pointer;
   transition: border-color var(--acme-duration-base) var(--acme-ease-out);
@@ -362,11 +476,244 @@ select {
 
 /* Bordered, barely raised. Never nest one card in another. */
 .card {
+  display: flex;
+  flex-direction: column;
   min-inline-size: 0;
+  overflow: hidden;
   border: 1px solid var(--acme-color-border);
   border-radius: var(--acme-radius-lg);
   background: var(--acme-color-surface-raised);
   box-shadow: var(--acme-shadow-sm);
+}
+
+.card__title {
+  padding: var(--acme-space-4) var(--acme-space-5);
+  border-block-end: 1px solid var(--acme-color-border);
+}
+
+.card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-5);
+  align-content: start;
+  padding: var(--acme-space-6);
+}
+
+/* Recessed footer band. */
+.card__footer {
+  margin-block-start: auto;
+  padding: var(--acme-space-3) var(--acme-space-5);
+  border-block-start: 1px solid var(--acme-color-border);
+  background: var(--acme-color-surface);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+}
+
+/* --- Badge -------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--acme-space-2);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface-hover);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* --- Table -------------------------------------------------------------- */
+
+/* Scrolls sideways inside its card rather than widening the page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--acme-text-sm);
+}
+
+.table thead th {
+  padding: var(--acme-space-2) var(--acme-space-3);
+  border-block: 1px solid var(--acme-color-border);
+  background: var(--acme-color-surface);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* A table that starts its card needs no second hairline under the edge. */
+.card > .table-scroll:first-child thead th {
+  border-block-start: 0;
+}
+
+.table tbody :is(th, td) {
+  padding: var(--acme-space-3);
+  border-block-end: 1px solid var(--acme-color-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.card > .table-scroll:last-child tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.table tbody tr {
+  transition: background-color var(--acme-duration-fast) var(--acme-ease-out);
+}
+
+.table tbody tr:hover {
+  background: var(--acme-color-surface);
+}
+
+/* Selection is interaction, so it's the Blue tint. */
+.table tbody tr.is-selected {
+  background: var(--acme-color-selected-soft);
+}
+
+/* Outranks the rules above for both header and body cells. */
+.table :is(thead, tbody) .num {
+  text-align: end;
+}
+
+/* --- List: a table's form on phones --------------------------------------- */
+
+.list {
+  list-style: none;
+}
+
+.list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  inline-size: 100%;
+  min-block-size: 4rem;
+  padding: var(--acme-space-2) calc(var(--safe-right) + var(--acme-gutter)) var(--acme-space-2) calc(var(--safe-left) + var(--acme-gutter));
+  border: 0;
+  border-block-end: 1px solid var(--acme-color-border);
+  background: none;
+  color: var(--acme-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--acme-duration-fast) var(--acme-ease-out);
+}
+
+.list__row:hover {
+  background: var(--acme-color-surface);
+}
+
+/* Rows run edge to edge: draw the focus ring inside, or it's cut. */
+.list__row:focus-visible {
+  outline-offset: -2px;
+}
+
+.list__body {
+  flex: 1;
+  display: grid;
+  min-inline-size: 0;
+}
+
+.list__title {
+  font-weight: 500;
+  line-height: var(--acme-leading-snug);
+}
+
+.list__meta {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+}
+
+.list__value {
+  flex: none;
+  font-weight: 600;
+}
+
+.list__chevron {
+  color: var(--acme-color-text-subtle);
+}
+
+/* --- Facts: labelled values, one hairline row each ------------------------ */
+
+.facts {
+  border-block-end: 1px solid var(--acme-color-border);
+  font-size: var(--acme-text-sm);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--acme-space-4);
+  padding-block: var(--acme-space-2);
+  border-block-start: 1px solid var(--acme-color-border);
+}
+
+.fact dt {
+  color: var(--acme-color-text-muted);
+}
+
+.fact dd {
+  font-weight: 500;
+  text-align: end;
+}
+
+.fact .fact__note {
+  grid-column: 1 / -1;
+  color: var(--acme-color-text-subtle);
+  font-size: var(--acme-text-xs);
+  font-weight: 400;
+  text-align: start;
+}
+
+/* A value too long to sit beside its label goes under it. */
+.fact .fact__line {
+  grid-column: 1 / -1;
+  text-align: start;
+}
+
+/* --- AQI chip and swatch --------------------------------------------------- */
+
+/* Every AQI fill has the strong edge, because Good is nearly white. */
+.aqi {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  block-size: 1.75rem;
+  padding-inline: var(--acme-space-2);
+  border: 1px solid var(--acme-color-border-strong);
+  border-radius: var(--acme-radius-sm);
+  background: var(--cat);
+  color: var(--cat-ink);
+  font-size: var(--acme-text-sm);
+  font-weight: 600;
+}
+
+.swatch {
+  flex: none;
+  display: inline-block;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--acme-color-border-strong);
+  border-radius: 3px;
+  background: var(--cat);
+}
+
+/* A mark and the words it goes with. */
+.marked {
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-2);
 }
 
 /* --- Loading ----------------------------------------------------------- */
@@ -408,6 +755,16 @@ select {
 }
 
 @media (forced-colors: active) {
+  .aqi,
+  .swatch {
+    forced-color-adjust: none;
+  }
+
+  .table tbody tr.is-selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
   .alert,
   .button,
   .card,

@@ -52,6 +52,32 @@ describe('AirQualityService', () => {
     return { current: { time: 1_792_134_000, wind_speed_10m: speed, wind_direction_10m: direction } };
   }
 
+  describe('getForecastPeaks', () => {
+    function peaks() {
+      return http.expectOne(req => req.url === AIR_QUALITY_API && req.params.has('forecast_hours'));
+    }
+
+    it('takes each city’s highest hour from one request', () => {
+      let result: ReadonlyMap<string, number | null> | undefined;
+      service.getForecastPeaks([singapore, pekanbaru]).subscribe(r => (result = r));
+      const req = peaks();
+      expect(req.request.params.get('latitude')).toBe(`${singapore.lat},${pekanbaru.lat}`);
+      expect(req.request.params.get('forecast_hours')).toBe('96');
+      req.flush([{ hourly: { us_aqi: [40, 97, null, 61] } }, { hourly: { us_aqi: [null, null] } }]);
+      expect([...result!]).toEqual([
+        ['singapore', 97],
+        ['pekanbaru', null]
+      ]);
+    });
+
+    it('rejects a response that doesn’t match the cities', () => {
+      let error: unknown;
+      service.getForecastPeaks([singapore, pekanbaru]).subscribe({ error: e => (error = e) });
+      peaks().flush([{ hourly: { us_aqi: [40] } }]);
+      expect(error).toBeInstanceOf(AirQualityError);
+    });
+  });
+
   describe('getCurrent', () => {
     it('asks for every city in one request per API', () => {
       service.getCurrent([singapore, pekanbaru]).subscribe();

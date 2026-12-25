@@ -20,13 +20,18 @@ import { I18n } from '../i18n/i18n';
 import { dateFormat } from '../shared/intl';
 import { RegionMap, createRegionMap, revealOnMap } from '../shared/region-map';
 import { Quake } from './earthquake.service';
-import { depthClass, formatKm, formatMagnitude, isSignificant, markerRadius } from './quake';
+import { depthClass, formatKm, formatMagnitude, markerRadius } from './quake';
 
 /** Myanmar and the Andaman Sea to Indonesian Papua. */
 const QUAKE_BOUNDS: L.LatLngBoundsExpression = [
-  [-11, 92],
-  [24, 140]
+  [-12, 90],
+  [25, 141]
 ];
+/** Narrower than this, in px, the map is a phone's: circles draw at 70%. */
+const COMPACT_WIDTH = 480;
+const COMPACT_SCALE = 0.7;
+/** A tap or click this close to a small circle, in px, still counts as on it. */
+const HIT_RADIUS = 16;
 
 /** SVG namespace, for the epicentre mark built as DOM. */
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -46,6 +51,8 @@ export class QuakeMapComponent {
   /** The latest significant quake: marked with a target whatever the filters. */
   readonly latest = input<Quake | null>(null);
   readonly selectedId = input<string | null>(null);
+  /** A still picture of one epicentre, for the phone's detail screen. */
+  readonly locator = input(false);
   readonly quakeSelected = output<string>();
 
   private readonly mapEl = viewChild.required<ElementRef<HTMLElement>>('mapEl');
@@ -58,17 +65,24 @@ export class QuakeMapComponent {
    * The inputs as far as the map is concerned. The page polls every few
    * minutes and usually gets the same events back as new objects; treating
    * those as equal avoids redrawing hundreds of circles, closing an open
-   * tooltip and panning back to the selection.
+   * tooltip and panning back to the selection. The latest significant quake
+   * is on the map whatever the filters.
    */
-  private readonly drawnQuakes = computed(() => this.quakes(), { equal: sameQuakes });
+  private readonly drawnQuakes = computed(
+    () => {
+      const quakes = this.quakes();
+      const latest = this.latest();
+      return latest && !quakes.some(q => q.id === latest.id) ? [...quakes, latest] : quakes;
+    },
+    { equal: sameQuakes }
+  );
   private readonly drawnLatest = computed(() => this.latest(), { equal: sameQuake });
 
   private region?: RegionMap;
   private dotLayer?: L.LayerGroup;
   private latestLayer?: L.LayerGroup;
+  private ringLayer?: L.LayerGroup;
   private readonly dots = new Map<string, L.CircleMarker>();
-  private latestMarker?: L.Marker;
-  private latestEl?: HTMLElement;
 
   constructor() {
     afterNextRender(() => this.initMap());
@@ -83,11 +97,7 @@ export class QuakeMapComponent {
 
     effect(() => {
       const latest = this.drawnLatest();
-      // The target's label follows the locale, so a language change redraws it.
-      this.t();
-      if (!this.ready()) return;
-      this.renderLatest(latest);
-      untracked(() => this.highlight(this.selectedId(), false));
+      if (this.ready()) this.renderLatest(latest);
     });
 
     effect(() => {
@@ -102,10 +112,12 @@ export class QuakeMapComponent {
   }
 
   private initMap(): void {
-    this.region = createRegionMap(this.mapEl().nativeElement, QUAKE_BOUNDS, this.destroyRef);
+    this.region = createRegionMap(this.mapEl().nativeElement, QUAKE_BOUNDS, this.destroyRef, { interactive: !this.locator() });
     // SVG circles: crisp at any zoom, and each one takes a CSS class.
     this.dotLayer = L.layerGroup().addTo(this.region.map);
+    this.ringLayer = L.layerGroup().addTo(this.region.map);
     this.latestLayer = L.layerGroup().addTo(this.region.map);
+    if (!this.locator()) this.region.map.on('click', e => this.selectNearest(e.containerPoint));
     this.ready.set(true);
   }
 
@@ -116,20 +128,28 @@ export class QuakeMapComponent {
     // Tooltips are passed as functions: Leaflet builds each one when it opens,
     // not hundreds up front for circles nobody hovers.
     // Largest first, so smaller circles stay on top and clickable.
-    const ordered = [...quakes].sort((a, b) => (b.mag ?? 0) - (a.mag ?? 0));
-    for (const q of ordered) {
-      const classes = ['quake-dot', `quake-dot--${depthClass(q.depth) ?? 'unknown'}`];
-      if (isSignificant(q)) classes.push('is-significant');
+    const shown = [...quakes].sort((a, b) => (b.mag ?? 0) - (a.mag ?? 0));
+    const scale = this.mapEl().nativeElement.clientWidth < COMPACT_WIDTH ? COMPACT_SCALE : 1;
+    for (const q of shown) {
+      const radius = Math.max(4, markerRadius(q.mag) * scale);
       const dot = L.circleMarker([q.lat, q.lon], {
-        radius: markerRadius(q.mag),
-        className: classes.join(' '),
+        radius,
+        className: `quake-dot quake-dot--${depthClass(q.depth) ?? 'unknown'}`,
         // Colours come from the stylesheet; the list is the keyboard route.
         stroke: true,
         fill: true,
+        interactive: !this.locator(),
         bubblingMouseEvents: false
-      })
-        .bindTooltip(() => this.tooltip(q), { direction: 'top', offset: [0, -markerRadius(q.mag)], className: 'map-tooltip' })
-        .on('click', () => this.quakeSelected.emit(q.id));
+      });
+      if (!this.locator()) {
+        dot
+          .bindTooltip(() => this.tooltip(q, q.id === this.latest()?.id ? this.t().quakes.keyLatest : undefined), {
+            direction: 'top',
+            offset: [0, -radius],
+            className: 'map-tooltip'
+          })
+          .on('click', () => this.quakeSelected.emit(q.id));
+      }
       dot.addTo(this.dotLayer!);
       this.dots.set(q.id, dot);
     }
@@ -137,54 +157,26 @@ export class QuakeMapComponent {
 
   private renderLatest(latest: Quake | null): void {
     this.latestLayer?.clearLayers();
-    this.latestMarker = undefined;
-    this.latestEl = undefined;
-
     if (latest) {
-      this.latestEl = this.epicentreMark(latest);
-      this.latestMarker = L.marker([latest.lat, latest.lon], {
-        icon: L.divIcon({ html: this.latestEl, className: 'quake-latest-anchor', iconSize: [0, 0], iconAnchor: [0, 0] }),
+      L.marker([latest.lat, latest.lon], {
+        icon: L.divIcon({ html: epicentreMark(), className: 'quake-latest-anchor', iconSize: [0, 0], iconAnchor: [0, 0] }),
+        // Clicks go through to the circle it marks.
+        interactive: false,
         keyboard: false,
         zIndexOffset: 2000
-      })
-        .bindTooltip(() => this.tooltip(latest, this.t().quakes.keyLatest), { direction: 'top', offset: [0, -18], className: 'map-tooltip' })
-        .on('click', () => this.quakeSelected.emit(latest.id));
-      this.latestMarker.addTo(this.latestLayer!);
+      }).addTo(this.latestLayer!);
     }
   }
 
-  /** A target over the epicentre, labelled with its magnitude. Built as DOM, never from an HTML string. */
-  private epicentreMark(q: Quake): HTMLElement {
-    const el = document.createElement('span');
-    el.className = 'quake-latest';
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 40 40');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('quake-latest__target');
-    for (const r of [17, 9]) {
-      const ring = document.createElementNS(SVG_NS, 'circle');
-      ring.setAttribute('cx', '20');
-      ring.setAttribute('cy', '20');
-      ring.setAttribute('r', String(r));
-      svg.append(ring);
+  /** Small circles are hard to hit exactly, above all with a thumb. */
+  private selectNearest(at: L.Point): void {
+    const map = this.region!.map;
+    let nearest: { id: string; distance: number } | null = null;
+    for (const [id, dot] of this.dots) {
+      const distance = map.latLngToContainerPoint(dot.getLatLng()).distanceTo(at);
+      if (distance <= Math.max(HIT_RADIUS, dot.getRadius()) && distance < (nearest?.distance ?? Infinity)) nearest = { id, distance };
     }
-    for (const d of ['M20 0v8', 'M20 32v8', 'M0 20h8', 'M32 20h8']) {
-      const tick = document.createElementNS(SVG_NS, 'path');
-      tick.setAttribute('d', d);
-      svg.append(tick);
-    }
-    const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('cx', '20');
-    dot.setAttribute('cy', '20');
-    dot.setAttribute('r', '3');
-    dot.classList.add('quake-latest__centre');
-    svg.append(dot);
-
-    const label = document.createElement('span');
-    label.className = 'quake-latest__label';
-    label.textContent = `M${formatMagnitude(q.mag, this.i18n.locale())}`;
-    el.append(svg, label);
-    return el;
+    if (nearest) this.quakeSelected.emit(nearest.id);
   }
 
   private tooltip(q: Quake, heading?: string): HTMLElement {
@@ -205,15 +197,47 @@ export class QuakeMapComponent {
   }
 
   private highlight(id: string | null, pan: boolean): void {
+    this.ringLayer?.clearLayers();
     for (const [quakeId, dot] of this.dots) {
       const selected = quakeId === id;
       dot.getElement()?.classList.toggle('is-selected', selected);
-      if (selected) dot.bringToFront();
+      if (!selected) continue;
+      dot.bringToFront();
+      // The selection ring sits outside the circle, so its depth colour still
+      // reads: white, then Blue.
+      for (const [name, gap] of [
+        ['gap', 1.5],
+        ['blue', 4]
+      ] as const) {
+        L.circleMarker(dot.getLatLng(), {
+          radius: dot.getRadius() + gap,
+          className: `quake-ring quake-ring--${name}`,
+          fill: false,
+          interactive: false
+        }).addTo(this.ringLayer!);
+      }
     }
-    this.latestEl?.classList.toggle('is-selected', this.drawnLatest()?.id === id);
-    const target = id ? (this.dots.get(id)?.getLatLng() ?? (this.drawnLatest()?.id === id ? this.latestMarker?.getLatLng() : undefined)) : undefined;
-    if (pan && target && this.region) revealOnMap(this.region.map, target);
+    const target = id ? this.dots.get(id)?.getLatLng() : undefined;
+    if (pan && target && this.region && !this.locator()) revealOnMap(this.region.map, target);
   }
+}
+
+/** A target to lay over an epicentre. Built as DOM, never from an HTML string. */
+function epicentreMark(): HTMLElement {
+  const el = document.createElement('span');
+  el.className = 'quake-latest';
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('aria-hidden', 'true');
+  const ring = document.createElementNS(SVG_NS, 'circle');
+  ring.setAttribute('cx', '24');
+  ring.setAttribute('cy', '24');
+  ring.setAttribute('r', '18');
+  const ticks = document.createElementNS(SVG_NS, 'path');
+  ticks.setAttribute('d', 'M24 0v10M24 38v10M0 24h10M38 24h10');
+  svg.append(ring, ticks);
+  el.append(svg);
+  return el;
 }
 
 /** Whether two quakes draw the same: position, size, colour and tooltip. */

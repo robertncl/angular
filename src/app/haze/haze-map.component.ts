@@ -18,17 +18,27 @@ import * as L from 'leaflet';
 
 import { CityReading } from './air-quality.service';
 import { aqiCategory, formatAqi } from './aqi';
-import { placeLabel } from './cities';
+import { CountryCode, placeLabel } from './cities';
 import { I18n } from '../i18n/i18n';
-import { RegionMap, createRegionMap, revealOnMap } from '../shared/region-map';
+import { RegionMap, createRegionMap, revealOnMap, spreadPoints } from '../shared/region-map';
 
 /** Roughly Myanmar to Timor-Leste, Sumatra to the Philippines. */
 const REGION_BOUNDS: L.LatLngBoundsExpression = [
-  [-9.5, 95],
-  [23, 127]
+  [-10.5, 93.5],
+  [23.5, 128.5]
 ];
-/** Below this zoom, 39 numbered pills overlap; draw colour dots instead. */
-const PILL_ZOOM = 6;
+/** Narrower than this, in px, the map is a phone's: smaller pins and no country names. */
+const COMPACT_WIDTH = 480;
+/** Closest two pins' centres may sit, in px: a pin and a sliver of map. */
+const PIN_GAP = { regular: 34, compact: 30 };
+/** Where the names of the larger countries fit clear of the cities. */
+const COUNTRY_LABELS: readonly { code: CountryCode; at: L.LatLngTuple }[] = [
+  { code: 'MM', at: [19.6, 96.3] },
+  { code: 'TH', at: [15.9, 100.2] },
+  { code: 'VN', at: [14.9, 107.9] },
+  { code: 'PH', at: [12.4, 122.2] },
+  { code: 'ID', at: [0.7, 113.8] }
+];
 
 @Component({
   selector: 'app-haze-map',
@@ -61,7 +71,8 @@ export class HazeMapComponent {
 
   private region?: RegionMap;
   private markerLayer?: L.LayerGroup;
-  private readonly markers = new Map<string, { marker: L.Marker; el: HTMLElement }>();
+  private labelLayer?: L.LayerGroup;
+  private readonly markers = new Map<string, { marker: L.Marker; el: HTMLElement; at: L.LatLng }>();
 
   constructor() {
     afterNextRender(() => this.initMap());
@@ -85,17 +96,27 @@ export class HazeMapComponent {
       const lead = this.t().mapAttribution;
       if (this.ready()) this.region?.setCreditLead(lead);
     });
+
+    effect(() => {
+      const names = this.t().countries;
+      if (this.ready()) this.renderLabels(names);
+    });
   }
 
   private initMap(): void {
     const container = this.mapEl().nativeElement;
     this.region = createRegionMap(container, REGION_BOUNDS, this.destroyRef);
     const map = this.region.map;
+    this.labelLayer = L.layerGroup().addTo(map);
     this.markerLayer = L.layerGroup().addTo(map);
 
-    const syncMarkerSize = () => container.classList.toggle('is-compact', map.getZoom() < PILL_ZOOM);
-    map.on('zoomend', syncMarkerSize);
-    syncMarkerSize();
+    const syncSize = () => container.classList.toggle('is-compact', container.clientWidth < COMPACT_WIDTH);
+    syncSize();
+    // How far crowded pins move apart depends on the zoom and the pin size.
+    map.on('zoomend resize', () => {
+      syncSize();
+      this.placeMarkers();
+    });
 
     this.ready.set(true);
   }
@@ -120,11 +141,44 @@ export class HazeMapComponent {
         keyboard: false,
         riseOnHover: true
       })
-        .bindTooltip(() => this.tooltip(r), { direction: 'top', offset: [0, -12], className: 'map-tooltip' })
+        .bindTooltip(() => this.tooltip(r), { direction: 'top', offset: [0, -16], className: 'map-tooltip' })
         .on('click', () => this.citySelected.emit(r.city.id));
 
       marker.addTo(this.markerLayer!);
-      this.markers.set(r.city.id, { marker, el });
+      this.markers.set(r.city.id, { marker, el, at: L.latLng(r.city.lat, r.city.lon) });
+    }
+    this.placeMarkers();
+  }
+
+  /**
+   * Every pin shows its number, so neighbours (Singapore, Johor Bahru and
+   * Batam sit within a few pixels) are nudged apart, by no more than it takes.
+   */
+  private placeMarkers(): void {
+    const map = this.region?.map;
+    if (!map) return;
+    const pins = [...this.markers.values()];
+    const zoom = map.getZoom();
+    const compact = map.getContainer().classList.contains('is-compact');
+    const spread = spreadPoints(
+      pins.map(p => map.project(p.at, zoom)),
+      compact ? PIN_GAP.compact : PIN_GAP.regular
+    );
+    pins.forEach((p, i) => p.marker.setLatLng(map.unproject([spread[i].x, spread[i].y], zoom)));
+  }
+
+  private renderLabels(names: Record<CountryCode, string>): void {
+    this.labelLayer?.clearLayers();
+    for (const { code, at } of COUNTRY_LABELS) {
+      const el = document.createElement('span');
+      el.className = 'haze-map__country';
+      el.textContent = names[code];
+      L.marker(at, {
+        icon: L.divIcon({ html: el, className: 'haze-marker-anchor', iconSize: [0, 0], iconAnchor: [0, 0] }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -1000
+      }).addTo(this.labelLayer!);
     }
   }
 

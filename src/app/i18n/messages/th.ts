@@ -3,7 +3,6 @@ import type { Messages } from './en';
 /** ไทย */
 export const th: Messages = {
   appName: 'Haze Watch',
-  tagline: 'คุณภาพอากาศเอเชียตะวันออกเฉียงใต้',
   pageTitle: 'Haze Watch · คุณภาพอากาศเอเชียตะวันออกเฉียงใต้',
   cityPageTitle: (city, aqi, category) => `${city}: US AQI ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'ข้ามไปยังเนื้อหาหลัก',
@@ -25,8 +24,6 @@ export const th: Messages = {
     unexpected: 'เกิดข้อผิดพลาดขณะโหลดข้อมูลคุณภาพอากาศ'
   },
 
-  overviewLabel: 'ภาพรวมภูมิภาค',
-  overviewMeta: cities => `${cities} เมือง · US AQI`,
   worstRightNow: 'แย่ที่สุดขณะนี้:',
   loadingOverview: cities => `กำลังโหลดค่าล่าสุดของ ${cities} เมือง…`,
   readingsUnavailable: 'ไม่มีข้อมูลคุณภาพอากาศในขณะนี้',
@@ -37,13 +34,13 @@ export const th: Messages = {
   legendLabel: 'จำนวนเมืองในแต่ละระดับ US AQI',
   cityCount: () => ' เมือง',
 
-  mapTitle: 'แผนที่ · US AQI รายเมือง',
+  mapTitle: 'US AQI รายเมือง',
   mapLabel: 'แผนที่ US AQI รายเมือง',
   mapLoading: 'กำลังโหลดแผนที่…',
-  mapHint: 'หมุดแสดงค่า US AQI เลือกหมุดหรือเมืองในรายการเพื่อดูรายละเอียดและพยากรณ์ 4 วัน',
+  mapHint: 'เลือกเมืองเพื่อดูค่าปัจจุบันและพยากรณ์ 4 วัน',
+  mapHintPins: 'หมุดแสดงค่า US AQI เลือกหมุดเพื่อดูรายละเอียดและพยากรณ์ 4 วัน',
   mapAttribution: 'แผนที่ฐาน',
 
-  selectedCity: 'เมืองที่เลือก',
   modelEstimate: time =>
     `ค่าประมาณจากแบบจำลองสำหรับ ${time} ค่า AQI คำนวณจากค่าเฉลี่ยฝุ่นละอองใน 24 ชั่วโมงที่ผ่านมา จึงอาจยังสูงอยู่ระยะหนึ่งหลังอากาศดีขึ้น`,
   healthAdvice: 'คำแนะนำด้านสุขภาพ',
@@ -56,6 +53,7 @@ export const th: Messages = {
   windUnavailable: 'ไม่มีข้อมูล',
   windCalm: 'ลมสงบ',
   windFrom: (kmh, direction) => `${kmh} กม./ชม. จากทิศ${direction}`,
+  windShort: (kmh, direction) => `${kmh} กม./ชม. ${direction}`,
   ozone: 'โอโซน',
   carbonMonoxide: 'คาร์บอนมอนอกไซด์',
   noReading: 'ขณะนี้ไม่มีค่าตรวจวัดของเมืองนี้',
@@ -70,13 +68,13 @@ export const th: Messages = {
   forecastError: 'โหลดพยากรณ์ไม่สำเร็จ',
 
   chartTitle: 'US AQI รายชั่วโมง',
+  chartTitleIn: city => `US AQI รายชั่วโมงใน${city}`,
   chartRange: 'ย้อนหลัง 2 วันและพยากรณ์ 4 วัน',
   chartAriaTitle: 'แผนภูมิ US AQI รายชั่วโมง',
   chartNow: reading => `ขณะนี้ ${reading}`,
   chartForecastPeak: (reading, when) => `ค่าสูงสุดที่พยากรณ์ ${reading} เมื่อ ${when}`,
   chartNowLabel: 'ตอนนี้',
   chartPeakLabel: (aqi, when) => `สูงสุด ${aqi} · ${when}`,
-  chartHint: 'ชี้ที่แผนภูมิเพื่ออ่านค่ารายชั่วโมง',
   chartKeyHistory: 'ค่าย้อนหลังจากแบบจำลอง',
   chartKeyForecast: 'พยากรณ์',
   chartKeyPeak: 'ค่าสูงสุดที่พยากรณ์',
@@ -92,6 +90,14 @@ export const th: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${n} เมืองใน${country}` : `${n} เมือง`} · ${{ worst: 'อากาศแย่ที่สุดก่อน', best: 'อากาศดีที่สุดก่อน', name: 'เรียงตามชื่อ' }[order]}`,
   noCitiesMatch: 'ไม่มีเมืองที่ตรงกับตัวกรองนี้',
+  tableCaption: 'ค่าปัจจุบันรายเมือง',
+  windColumn: 'ลมจากทิศ',
+  peak4Day: 'สูงสุดใน 4 วัน',
+  showAllCities: n => `แสดงทั้งหมด ${n} เมือง`,
+  showFirst: n => `แสดง ${n} รายการแรก`,
+  views: { label: 'มุมมองเมือง', list: 'รายการ', map: 'แผนที่' },
+  backToCities: 'กลับไปที่รายการเมือง',
+  rightNow: 'ขณะนี้',
 
   showing: (city, aqi, category) => `กำลังแสดง${city}: US AQI ${aqi} ระดับ${category}`,
   showingNoData: city => `กำลังแสดง${city}`,
@@ -114,11 +120,10 @@ export const th: Messages = {
   },
   footerDataBefore: 'ข้อมูลคุณภาพอากาศและลมจาก ',
   footerDataAfter:
-    ' (CC BY 4.0) สร้างโดยใช้ข้อมูลของ Copernicus Atmosphere Monitoring Service ข้อมูลแผนที่ © ผู้ร่วมพัฒนา OpenStreetMap',
+    ' (CC BY 4.0) สร้างโดยใช้ข้อมูลของ Copernicus Atmosphere Monitoring Service แผนที่ฐาน: Natural Earth',
   footerDisclaimer: 'ไม่ใช่ประกาศอย่างเป็นทางการ โปรดปฏิบัติตามคำแนะนำของหน่วยงานในพื้นที่',
 
   quakes: {
-    tagline: 'แผ่นดินไหวในเอเชียตะวันออกเฉียงใต้',
     pageTitle: 'แผ่นดินไหวในเอเชียตะวันออกเฉียงใต้ · Haze Watch',
     loading: 'กำลังโหลดข้อมูลแผ่นดินไหว…',
     updated: time => `อัปเดต ${time}`,
@@ -136,6 +141,7 @@ export const th: Messages = {
     latestNone: 'ไม่พบแผ่นดินไหวสำคัญในภูมิภาคนี้',
     latestUnavailable: 'โหลดแผ่นดินไหวสำคัญครั้งล่าสุดไม่ได้',
     latestShow: 'ดูบนแผนที่',
+    seeDetails: 'ดูรายละเอียด',
     unknownPlace: 'ไม่มีชื่อสถานที่',
 
     summary: (n, mag, period) =>
@@ -144,9 +150,9 @@ export const th: Messages = {
       }`,
     strongest: 'รุนแรงที่สุด:',
 
-    mapTitle: 'แผนที่ · จุดศูนย์กลางตามขนาดและความลึก',
+    mapTitle: 'จุดศูนย์กลางตามขนาดและความลึก',
     mapLabel: 'แผนที่จุดศูนย์กลางแผ่นดินไหว',
-    mapHint: 'ขนาดวงกลมแสดงขนาดแผ่นดินไหว และสีแสดงความลึก เลือกวงกลมหรือแผ่นดินไหวในรายการเพื่อดูรายละเอียด',
+    mapHint: 'วงกลมที่ใหญ่กว่าหมายถึงแผ่นดินไหวที่รุนแรงกว่า เลือกวงกลมเพื่อดูรายละเอียด',
     keyLabel: 'คำอธิบายแผนที่',
     depthClasses: { shallow: 'ตื้น', intermediate: 'ปานกลาง', deep: 'ลึก' },
     depthRanges: { shallow: 'น้อยกว่า 70 กม.', intermediate: '70–300 กม.', deep: '300 กม. ขึ้นไป' },
@@ -159,6 +165,7 @@ export const th: Messages = {
     magnitudeType: type => `มาตรา: ${type}`,
     depth: 'ความลึก',
     depthKm: km => `${km} กม.`,
+    depthWithClass: (km, depthClass) => `${km} (${depthClass})`,
     time: 'เวลา',
     timeUtc: time => `${time} UTC`,
     epicentre: 'จุดศูนย์กลาง',
@@ -189,10 +196,14 @@ export const th: Messages = {
     magnitudeAtLeast: mag => `${mag} ขึ้นไป`,
     sortNewest: 'ล่าสุดก่อน',
     sortStrongest: 'รุนแรงที่สุดก่อน',
-    listSummary: (n, order) => `แผ่นดินไหว ${n} ครั้ง ${order === 'newest' ? 'ล่าสุดก่อน' : 'รุนแรงที่สุดก่อน'}`,
     showMore: n => `แสดงเพิ่มอีก ${n} รายการ`,
     shownOf: (shown, total) => `แสดง ${shown} จาก ${total} รายการ`,
     noneMatch: 'ไม่มีแผ่นดินไหวที่ตรงกับตัวกรองนี้',
+    tableCaption: 'แผ่นดินไหวในช่วงเวลาที่เลือก',
+    place: 'สถานที่',
+    feltBy: 'ผู้รู้สึกได้',
+    viewLabel: 'มุมมองแผ่นดินไหว',
+    backToList: 'กลับไปที่รายการแผ่นดินไหว',
     showing: (mag, place) => `กำลังแสดงแผ่นดินไหวขนาด ${mag} ${place}`,
 
     aboutHeading: 'เกี่ยวกับข้อมูลนี้',
@@ -209,7 +220,7 @@ export const th: Messages = {
       usgsMap: 'USGS: แผ่นดินไหวล่าสุดทั่วโลก',
       pager: 'USGS PAGER: การประเมินผลกระทบ'
     },
-    footerData: 'ข้อมูลแผ่นดินไหว: สำนักงานสำรวจธรณีวิทยาสหรัฐฯ (สาธารณสมบัติ) ข้อมูลแผนที่ © ผู้มีส่วนร่วม OpenStreetMap',
+    footerData: 'ข้อมูลแผ่นดินไหว: สำนักงานสำรวจธรณีวิทยาสหรัฐฯ (สาธารณสมบัติ) แผนที่ฐาน: Natural Earth',
     footerDisclaimer: 'ไม่ใช่บริการเตือนภัย ในกรณีฉุกเฉิน ให้ปฏิบัติตามคำแนะนำของหน่วยงานระดับชาติและเจ้าหน้าที่ท้องถิ่น'
   },
 

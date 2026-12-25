@@ -2,13 +2,14 @@ import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 
 import { I18n } from '../i18n/i18n';
+import { Viewport } from '../shared/viewport';
 import { USGS_EVENT_API } from './earthquake.service';
-import { LIST_STEP, QuakePageComponent } from './quake-page.component';
+import { FIRST_ROWS, LIST_STEP, QuakePageComponent } from './quake-page.component';
 import { collection, feature } from './quake-fixtures.testing';
 
 const DAY = 86_400_000;
@@ -32,10 +33,17 @@ describe('QuakePageComponent', () => {
   let location: SpyLocation;
   let el: HTMLElement;
 
-  function create(path = '/earthquakes'): void {
+  function create(path = '/earthquakes', compact = false): void {
     TestBed.configureTestingModule({
       imports: [QuakePageComponent],
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideLocationMocks()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideLocationMocks(),
+        // The test browser's window is phone-sized, so the layout is set here.
+        { provide: Viewport, useValue: { compact: signal(compact) } }
+      ],
       // Keep Leaflet out of these tests; the map has its own spec.
       deferBlockBehavior: DeferBlockBehavior.Manual
     });
@@ -57,7 +65,7 @@ describe('QuakePageComponent', () => {
   }
 
   const text = (selector: string) => el.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-  const rows = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.quake-row'));
+  const rows = () => Array.from(el.querySelectorAll<HTMLElement>('.quake-row'));
   const select = async (id: string, value: string) => {
     const s = el.querySelector<HTMLSelectElement>(id)!;
     s.value = value;
@@ -72,7 +80,7 @@ describe('QuakePageComponent', () => {
     await load();
     expect(text('#overview-title')).toBe('Magnitude 6.8, 105 km NE of Lospalos, Timor Leste');
     expect(text('.latest__meta')).toContain('2 days ago');
-    expect(text('.latest__meta')).toContain('132 km (Intermediate)');
+    expect(text('.latest__meta')).toContain('132 km, intermediate');
     expect(text('.overview__summary')).toContain('4 earthquakes of magnitude 5.0 or more in the past year');
     expect(text('.overview__summary')).toContain('Strongest: M7.1, Banda Sea');
     expect(TestBed.inject(Title).getTitle()).toBe('Earthquakes in Southeast Asia · Haze Watch');
@@ -82,14 +90,14 @@ describe('QuakePageComponent', () => {
     create();
     await load();
     expect(text('#detail-title')).toBe('105 km NE of Lospalos, Timor Leste');
-    expect(text('.detail .label')).toBe('Latest significant');
+    expect(text('.detail__kind')).toBe('Latest significant');
     expect(text('.magnitude__number')).toBe('6.8');
-    expect(text('.magnitude__side')).toContain('USGS rates this a significant event.');
+    expect(text('.significant-note')).toBe('USGS rates this a significant event.');
     expect(text('.pager')).toBe('Yellow: some damage and casualties possible');
     expect(text('.detail .alert__title')).toBe('Ocean-region event');
-    expect(text('.detail .metrics')).toContain('7.73° S, 127.54° E');
-    expect(text('.detail .metrics')).toContain('31 people reported feeling it');
-    const link = el.querySelector<HTMLAnchorElement>('.quake-detail__links a')!;
+    expect(text('.detail .facts')).toContain('7.73° S, 127.54° E');
+    expect(text('.detail .facts')).toContain('31 people reported feeling it');
+    const link = el.querySelector<HTMLAnchorElement>('.detail__usgs')!;
     expect(link.href).toBe('https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucij');
     expect(link.rel).toBe('noopener noreferrer');
   });
@@ -97,17 +105,18 @@ describe('QuakePageComponent', () => {
   it('lists the newest first and selects from the list', async () => {
     create();
     await load();
-    expect(rows().map(r => r.querySelector('.quake-row__place')!.textContent)).toEqual([
+    expect(rows().map(r => r.querySelector('.quake-row__place')!.textContent!.trim())).toEqual([
       '30 km SW of Sinabang, Indonesia',
       '105 km NE of Lospalos, Timor Leste',
       'Banda Sea',
       'Mindanao, Philippines'
     ]);
-    rows()[2].click();
+    expect(rows().map(r => !!r.querySelector('.badge'))).toEqual([false, true, true, false]);
+    rows()[2].querySelector('button')!.click();
     await fixture.whenStable();
     expect(text('#detail-title')).toBe('Banda Sea');
-    expect(rows()[2].getAttribute('aria-current')).toBe('true');
-    expect(text('.depth-tag')).toBe('Deep');
+    expect(rows()[2].querySelector('button')!.getAttribute('aria-current')).toBe('true');
+    expect(text('.depth')).toBe('540 km, deep');
     expect(location.urlChanges.at(-1)).toBe('replace: /earthquakes?event=us2');
     expect(text('.announcer')).toBe('Showing magnitude 7.1, Banda Sea.');
   });
@@ -136,17 +145,17 @@ describe('QuakePageComponent', () => {
     document.body.appendChild(el);
     try {
       await load(many);
-      const more = () => el.querySelector<HTMLButtonElement>('.list-more button');
-      expect(rows().length).toBe(LIST_STEP);
-      expect(text('.list-card__summary')).toContain(`${total} earthquakes`);
-      expect(text('.list-more__count')).toBe(`Showing ${LIST_STEP} of ${total}`);
+      const more = () => el.querySelector<HTMLButtonElement>('.show-more');
+      expect(rows().length).toBe(FIRST_ROWS);
+      expect(text('.overview__summary')).toContain(`${total} earthquakes`);
+      expect(text('.list-more__count')).toBe(`Showing ${FIRST_ROWS} of ${total}`);
       expect(more()!.textContent).toBe(`Show ${LIST_STEP} more`);
 
       more()!.click();
       await fixture.whenStable();
-      expect(rows().length).toBe(2 * LIST_STEP);
-      expect(document.activeElement).toBe(rows()[LIST_STEP]);
-      expect(more()!.textContent).toBe('Show 10 more');
+      expect(rows().length).toBe(FIRST_ROWS + LIST_STEP);
+      expect(document.activeElement).toBe(rows()[FIRST_ROWS].querySelector('button'));
+      expect(more()!.textContent).toBe(`Show ${LIST_STEP} more`);
 
       more()!.click();
       await fixture.whenStable();
@@ -154,7 +163,7 @@ describe('QuakePageComponent', () => {
       expect(more()).toBeNull();
 
       await select('#quake-sort', 'strongest');
-      expect(rows().length).toBe(LIST_STEP);
+      expect(rows().length).toBe(FIRST_ROWS);
     } finally {
       el.remove();
     }
@@ -186,6 +195,70 @@ describe('QuakePageComponent', () => {
     expect(text('#detail-title')).toBe('Banda Sea');
   });
 
+  it('keeps a linked quake selected when the latest one loads first', async () => {
+    create('/earthquakes?event=us2');
+    await fixture.whenStable();
+    latestRequest().flush(collection(LATEST));
+    await fixture.whenStable();
+    expect(text('#detail-title')).not.toContain('Lospalos');
+    eventsRequest().flush(collection(...YEAR));
+    await fixture.whenStable();
+    expect(text('#detail-title')).toBe('Banda Sea');
+  });
+
+  describe('on a phone', () => {
+    const list = () => el.querySelector<HTMLElement>('.screen')!;
+
+    it('lists every quake, and leaves the URL to the detail screen', async () => {
+      create('/earthquakes', true);
+      await load();
+      expect(rows().length).toBe(4);
+      expect(el.querySelector('table')).toBeNull();
+      expect(text('#quakes-tab-list')).toBe('List 4');
+      await select('#quake-period', 'decade');
+      eventsRequest().flush(collection(YEAR[2]));
+      await fixture.whenStable();
+      expect(location.urlChanges.at(-1)).toBe('replace: /earthquakes?period=decade');
+    });
+
+    it('lists a page of events at a time', async () => {
+      create('/earthquakes', true);
+      await load(Array.from({ length: LIST_STEP + 5 }, (_, i) => feature(`q${i}`, { time: NOW - i * DAY })));
+      expect(rows().length).toBe(LIST_STEP);
+      el.querySelector<HTMLButtonElement>('.show-more')!.click();
+      await fixture.whenStable();
+      expect(rows().length).toBe(LIST_STEP + 5);
+      expect(el.querySelector('.show-more')).toBeNull();
+    });
+
+    it('opens a quake as its own screen, and Back returns to the list', async () => {
+      create('/earthquakes', true);
+      await load();
+      rows()[2].click();
+      await fixture.whenStable();
+      expect(location.urlChanges.at(-1)).toBe('/earthquakes?event=us2');
+      expect(list().hidden).toBe(true);
+      expect(text('h1#detail-title')).toBe('Banda Sea');
+
+      location.back();
+      await fixture.whenStable();
+      expect(list().hidden).toBe(false);
+      expect(el.querySelector('#detail-title')).toBeNull();
+    });
+
+    it('opens the latest from its button, and a linked quake goes back to its period’s list', async () => {
+      create('/earthquakes?period=century&event=us2', true);
+      await load([YEAR[2]]);
+      expect(text('h1#detail-title')).toBe('Banda Sea');
+      el.querySelector<HTMLElement>('.bar__back')!.click();
+      await fixture.whenStable();
+      expect(location.urlChanges.at(-1)).toBe('replace: /earthquakes?period=century');
+      el.querySelector<HTMLElement>('.see-details')!.click();
+      await fixture.whenStable();
+      expect(text('h1#detail-title')).toBe('105 km NE of Lospalos, Timor Leste');
+    });
+  });
+
   it('explains a failed load and retries', async () => {
     create();
     await fixture.whenStable();
@@ -205,7 +278,7 @@ describe('QuakePageComponent', () => {
     create();
     await load(YEAR.slice(1), []);
     expect(text('#overview-title')).toBe('No significant earthquakes found for the region');
-    expect(text('.quake-detail__empty')).toBe('Select an earthquake on the map or in the list for details.');
+    expect(text('.detail__empty')).toBe('Select an earthquake on the map or in the list for details.');
   });
 
   it('renders USGS place names as text, never as HTML', async () => {
@@ -221,7 +294,7 @@ describe('QuakePageComponent', () => {
     await TestBed.inject(I18n).use('zh', false);
     await fixture.whenStable();
     expect(text('#overview-title')).toBe('6.8 级地震，105 km NE of Lospalos, Timor Leste');
-    expect(text('.detail .metrics')).toContain('南纬 7.73°，东经 127.54°');
+    expect(text('.detail .facts')).toContain('南纬 7.73°，东经 127.54°');
     await TestBed.inject(I18n).use('en', false);
   });
 });

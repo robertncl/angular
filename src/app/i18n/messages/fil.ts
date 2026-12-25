@@ -3,7 +3,6 @@ import type { Messages } from './en';
 /** Filipino */
 export const fil: Messages = {
   appName: 'Haze Watch',
-  tagline: 'Kalidad ng hangin sa Timog-Silangang Asya',
   pageTitle: 'Haze Watch · Kalidad ng hangin sa Timog-Silangang Asya',
   cityPageTitle: (city, aqi, category) => `${city}: US AQI ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Lumaktaw sa pangunahing nilalaman',
@@ -25,8 +24,6 @@ export const fil: Messages = {
     unexpected: 'Nagkaproblema habang nilo-load ang datos ng kalidad ng hangin.'
   },
 
-  overviewLabel: 'Pangkalahatang-tanaw ng rehiyon',
-  overviewMeta: cities => `${cities} lungsod · US AQI`,
   worstRightNow: 'Pinakamalala ngayon:',
   loadingOverview: cities => `Nilo-load ang pinakabagong reading para sa ${cities} lungsod…`,
   readingsUnavailable: 'Walang available na reading ng kalidad ng hangin',
@@ -37,13 +34,13 @@ export const fil: Messages = {
   legendLabel: 'Bilang ng lungsod sa bawat kategorya ng US AQI',
   cityCount: () => ' lungsod',
 
-  mapTitle: 'Mapa · US AQI ayon sa lungsod',
+  mapTitle: 'US AQI ayon sa lungsod',
   mapLabel: 'Mapa ng US AQI ayon sa lungsod',
   mapLoading: 'Nilo-load ang mapa…',
-  mapHint: 'Ipinapakita ng mga marker ang US AQI. Pumili ng isa, o ng lungsod sa listahan, para sa detalye at 4 na araw na forecast.',
+  mapHint: 'Pumili ng lungsod para sa reading at 4 na araw na forecast nito.',
+  mapHintPins: 'Ipinapakita ng mga marker ang US AQI. Pumili ng isa para sa detalye at 4 na araw na forecast.',
   mapAttribution: 'Base map',
 
-  selectedCity: 'Napiling lungsod',
   modelEstimate: time =>
     `Tantiya ng modelo para sa ${time}. Ang AQI ay average ng mga particle sa nakalipas na 24 na oras, kaya maaaring manatili itong mataas nang ilang oras kahit luminis na ang hangin.`,
   healthAdvice: 'Payong pangkalusugan',
@@ -56,6 +53,7 @@ export const fil: Messages = {
   windUnavailable: 'Hindi available',
   windCalm: 'Kalmado',
   windFrom: (kmh, direction) => `${kmh} km/h mula sa ${direction}`,
+  windShort: (kmh, direction) => `${kmh} km/h ${direction}`,
   ozone: 'Ozone',
   carbonMonoxide: 'Carbon monoxide',
   noReading: 'Walang available na reading para sa lungsod na ito ngayon.',
@@ -70,13 +68,13 @@ export const fil: Messages = {
   forecastError: 'Hindi ma-load ang forecast',
 
   chartTitle: 'US AQI kada oras',
+  chartTitleIn: city => `US AQI kada oras sa ${city}`,
   chartRange: 'Nakalipas na 2 araw at 4 na araw na forecast.',
   chartAriaTitle: 'Chart ng US AQI kada oras.',
   chartNow: reading => `Ngayon ${reading}.`,
   chartForecastPeak: (reading, when) => `Pinakamataas sa forecast: ${reading} sa ${when}.`,
   chartNowLabel: 'Ngayon',
   chartPeakLabel: (aqi, when) => `Pinakamataas ${aqi} · ${when}`,
-  chartHint: 'Itutok sa chart para mabasa ang bawat oras.',
   chartKeyHistory: 'Nakaraang datos ng modelo',
   chartKeyForecast: 'Forecast',
   chartKeyPeak: 'Pinakamataas sa forecast',
@@ -92,6 +90,14 @@ export const fil: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${n} sa ${country}` : `${n} lungsod`}, ${{ worst: 'pinakamaruming hangin muna', best: 'pinakamalinis na hangin muna', name: 'A–Z' }[order]}`,
   noCitiesMatch: 'Walang lungsod na tugma sa filter na ito.',
+  tableCaption: 'Mga kasalukuyang reading ayon sa lungsod',
+  windColumn: 'Hangin mula sa',
+  peak4Day: 'Pinakamataas sa 4 na araw',
+  showAllCities: n => `Ipakita ang lahat ng ${n} lungsod`,
+  showFirst: n => `Ipakita ang unang ${n}`,
+  views: { label: 'View ng lungsod', list: 'Listahan', map: 'Mapa' },
+  backToCities: 'Bumalik sa mga lungsod',
+  rightNow: 'Ngayon',
 
   showing: (city, aqi, category) => `Ipinapakita ang ${city}: US AQI ${aqi}, ${category}.`,
   showingNoData: city => `Ipinapakita ang ${city}.`,
@@ -114,11 +120,10 @@ export const fil: Messages = {
   },
   footerDataBefore: 'Datos ng kalidad ng hangin at hangin mula sa ',
   footerDataAfter:
-    ' (CC BY 4.0), ginawa gamit ang impormasyon ng Copernicus Atmosphere Monitoring Service. Datos ng mapa © mga contributor ng OpenStreetMap.',
+    ' (CC BY 4.0), ginawa gamit ang impormasyon ng Copernicus Atmosphere Monitoring Service. Base map: Natural Earth.',
   footerDisclaimer: 'Hindi ito opisyal na abiso. Sundin ang gabay ng inyong lokal na awtoridad.',
 
   quakes: {
-    tagline: 'Mga lindol sa Timog-silangang Asya',
     pageTitle: 'Mga lindol sa Timog-silangang Asya · Haze Watch',
     loading: 'Nilo-load ang mga lindol…',
     updated: time => `Na-update ${time}`,
@@ -136,6 +141,7 @@ export const fil: Messages = {
     latestNone: 'Walang nakitang makabuluhang lindol sa rehiyon',
     latestUnavailable: 'Hindi ma-load ang pinakahuling makabuluhang lindol',
     latestShow: 'Ipakita sa mapa',
+    seeDetails: 'Tingnan ang detalye',
     unknownPlace: 'Walang pangalan ang lokasyon',
 
     summary: (n, mag, period) =>
@@ -144,9 +150,9 @@ export const fil: Messages = {
       }`,
     strongest: 'Pinakamalakas:',
 
-    mapTitle: 'Mapa · Mga episentro ayon sa magnitude at lalim',
+    mapTitle: 'Mga episentro ayon sa magnitude at lalim',
     mapLabel: 'Mapa ng mga episentro ng lindol',
-    mapHint: 'Ang laki ng bilog ay ayon sa magnitude at ang kulay ay ayon sa lalim. Pumili ng isa, o ng lindol sa listahan, para sa mga detalye.',
+    mapHint: 'Mas malakas na lindol ang mas malalaking bilog. Pumili ng isa para sa mga detalye.',
     keyLabel: 'Gabay sa mapa',
     depthClasses: { shallow: 'Mababaw', intermediate: 'Katamtaman', deep: 'Malalim' },
     depthRanges: { shallow: 'wala pang 70 km', intermediate: '70–300 km', deep: '300 km pataas' },
@@ -159,6 +165,7 @@ export const fil: Messages = {
     magnitudeType: type => `Iskala: ${type}`,
     depth: 'Lalim',
     depthKm: km => `${km} km`,
+    depthWithClass: (km, depthClass) => `${km}, ${depthClass}`,
     time: 'Oras',
     timeUtc: time => `${time} UTC`,
     epicentre: 'Episentro',
@@ -188,10 +195,14 @@ export const fil: Messages = {
     magnitudeAtLeast: mag => `${mag} pataas`,
     sortNewest: 'Pinakabago muna',
     sortStrongest: 'Pinakamalakas muna',
-    listSummary: (n, order) => `${n} lindol, ${order === 'newest' ? 'pinakabago muna' : 'pinakamalakas muna'}`,
     showMore: n => `Magpakita pa ng ${n}`,
     shownOf: (shown, total) => `Ipinapakita ang ${shown} sa ${total}`,
     noneMatch: 'Walang lindol na tugma sa filter na ito.',
+    tableCaption: 'Mga lindol sa napiling panahon',
+    place: 'Lugar',
+    feltBy: 'Nakaramdam',
+    viewLabel: 'View ng lindol',
+    backToList: 'Bumalik sa mga lindol',
     showing: (mag, place) => `Ipinapakita ang magnitude ${mag}, ${place}.`,
 
     aboutHeading: 'Tungkol sa datos na ito',
@@ -208,7 +219,7 @@ export const fil: Messages = {
       usgsMap: 'USGS: pinakabagong mga lindol sa buong mundo',
       pager: 'USGS PAGER: mga tantiya ng epekto'
     },
-    footerData: 'Datos ng lindol: U.S. Geological Survey (pampublikong domain). Datos ng mapa © mga contributor ng OpenStreetMap.',
+    footerData: 'Datos ng lindol: U.S. Geological Survey (pampublikong domain). Base map: Natural Earth.',
     footerDisclaimer: 'Hindi ito serbisyo ng babala. Sa emergency, sundin ang inyong pambansang ahensiya at lokal na awtoridad.'
   },
 

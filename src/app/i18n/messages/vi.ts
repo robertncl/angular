@@ -3,7 +3,6 @@ import type { Messages } from './en';
 /** Tiếng Việt */
 export const vi: Messages = {
   appName: 'Haze Watch',
-  tagline: 'Chất lượng không khí Đông Nam Á',
   pageTitle: 'Haze Watch · Chất lượng không khí Đông Nam Á',
   cityPageTitle: (city, aqi, category) => `${city}: AQI Mỹ ${aqi} (${category}) · Haze Watch`,
   skipToContent: 'Chuyển đến nội dung chính',
@@ -25,8 +24,6 @@ export const vi: Messages = {
     unexpected: 'Đã xảy ra lỗi khi tải dữ liệu chất lượng không khí.'
   },
 
-  overviewLabel: 'Tổng quan khu vực',
-  overviewMeta: cities => `${cities} thành phố · AQI Mỹ`,
   worstRightNow: 'Tệ nhất hiện nay:',
   loadingOverview: cities => `Đang tải số liệu mới nhất cho ${cities} thành phố…`,
   readingsUnavailable: 'Hiện không có số liệu chất lượng không khí',
@@ -37,13 +34,13 @@ export const vi: Messages = {
   legendLabel: 'Số thành phố trong mỗi mức AQI Mỹ',
   cityCount: () => ' thành phố',
 
-  mapTitle: 'Bản đồ · AQI Mỹ theo thành phố',
+  mapTitle: 'AQI Mỹ theo thành phố',
   mapLabel: 'Bản đồ AQI Mỹ theo thành phố',
   mapLoading: 'Đang tải bản đồ…',
-  mapHint: 'Điểm đánh dấu cho biết AQI Mỹ. Chọn một điểm hoặc một thành phố trong danh sách để xem chi tiết và dự báo 4 ngày.',
+  mapHint: 'Chọn một thành phố để xem số liệu và dự báo 4 ngày.',
+  mapHintPins: 'Điểm đánh dấu cho biết AQI Mỹ. Chọn một điểm để xem chi tiết và dự báo 4 ngày.',
   mapAttribution: 'Bản đồ nền',
 
-  selectedCity: 'Thành phố đã chọn',
   modelEstimate: time =>
     `Ước tính theo mô hình lúc ${time}. AQI lấy trung bình bụi mịn trong 24 giờ qua nên có thể vẫn cao một thời gian sau khi không khí đã sạch hơn.`,
   healthAdvice: 'Khuyến nghị sức khỏe',
@@ -56,6 +53,7 @@ export const vi: Messages = {
   windUnavailable: 'Không có',
   windCalm: 'Lặng gió',
   windFrom: (kmh, direction) => `${kmh} km/h, hướng ${direction}`,
+  windShort: (kmh, direction) => `${kmh} km/h ${direction}`,
   ozone: 'Ozon',
   carbonMonoxide: 'Cacbon monoxit',
   noReading: 'Hiện chưa có số liệu cho thành phố này.',
@@ -70,13 +68,13 @@ export const vi: Messages = {
   forecastError: 'Không tải được dự báo',
 
   chartTitle: 'AQI Mỹ theo giờ',
+  chartTitleIn: city => `AQI Mỹ theo giờ tại ${city}`,
   chartRange: '2 ngày qua và dự báo 4 ngày tới.',
   chartAriaTitle: 'Biểu đồ AQI Mỹ theo giờ.',
   chartNow: reading => `Hiện tại ${reading}.`,
   chartForecastPeak: (reading, when) => `Đỉnh dự báo ${reading} vào ${when}.`,
   chartNowLabel: 'Bây giờ',
   chartPeakLabel: (aqi, when) => `Đỉnh ${aqi} · ${when}`,
-  chartHint: 'Trỏ vào biểu đồ để xem số liệu từng giờ.',
   chartKeyHistory: 'Số liệu mô hình đã qua',
   chartKeyForecast: 'Dự báo',
   chartKeyPeak: 'Đỉnh dự báo',
@@ -92,6 +90,14 @@ export const vi: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${n} thành phố ở ${country}` : `${n} thành phố`}, ${{ worst: 'không khí tệ nhất trước', best: 'không khí sạch nhất trước', name: 'A–Z' }[order]}`,
   noCitiesMatch: 'Không có thành phố nào phù hợp với bộ lọc này.',
+  tableCaption: 'Số liệu hiện tại theo thành phố',
+  windColumn: 'Hướng gió',
+  peak4Day: 'Cao nhất trong 4 ngày',
+  showAllCities: n => `Hiện tất cả ${n} thành phố`,
+  showFirst: n => `Hiện ${n} mục đầu`,
+  views: { label: 'Kiểu xem thành phố', list: 'Danh sách', map: 'Bản đồ' },
+  backToCities: 'Quay lại danh sách thành phố',
+  rightNow: 'Hiện tại',
 
   showing: (city, aqi, category) => `Đang hiển thị ${city}: AQI Mỹ ${aqi}, ${category}.`,
   showingNoData: city => `Đang hiển thị ${city}.`,
@@ -114,11 +120,10 @@ export const vi: Messages = {
   },
   footerDataBefore: 'Dữ liệu chất lượng không khí và gió từ ',
   footerDataAfter:
-    ' (CC BY 4.0), tạo từ thông tin của Dịch vụ Giám sát Khí quyển Copernicus. Dữ liệu bản đồ © những người đóng góp OpenStreetMap.',
+    ' (CC BY 4.0), tạo từ thông tin của Dịch vụ Giám sát Khí quyển Copernicus. Bản đồ nền: Natural Earth.',
   footerDisclaimer: 'Đây không phải khuyến cáo chính thức. Hãy làm theo hướng dẫn của chính quyền địa phương.',
 
   quakes: {
-    tagline: 'Động đất Đông Nam Á',
     pageTitle: 'Động đất ở Đông Nam Á · Haze Watch',
     loading: 'Đang tải dữ liệu động đất…',
     updated: time => `Cập nhật ${time}`,
@@ -136,6 +141,7 @@ export const vi: Messages = {
     latestNone: 'Không tìm thấy trận động đất đáng kể nào trong khu vực',
     latestUnavailable: 'Không tải được trận động đất đáng kể gần nhất',
     latestShow: 'Xem trên bản đồ',
+    seeDetails: 'Xem chi tiết',
     unknownPlace: 'Vị trí chưa có tên',
 
     summary: (n, mag, period) =>
@@ -144,9 +150,9 @@ export const vi: Messages = {
       }`,
     strongest: 'Mạnh nhất:',
 
-    mapTitle: 'Bản đồ · Tâm chấn theo độ lớn và độ sâu',
+    mapTitle: 'Tâm chấn theo độ lớn và độ sâu',
     mapLabel: 'Bản đồ tâm chấn động đất',
-    mapHint: 'Kích thước vòng tròn thể hiện độ lớn, màu sắc thể hiện độ sâu. Chọn một vòng tròn, hoặc một trận trong danh sách, để xem chi tiết.',
+    mapHint: 'Vòng tròn càng lớn thì động đất càng mạnh. Chọn một vòng tròn để xem chi tiết.',
     keyLabel: 'Chú giải bản đồ',
     depthClasses: { shallow: 'Nông', intermediate: 'Trung bình', deep: 'Sâu' },
     depthRanges: { shallow: 'dưới 70 km', intermediate: '70–300 km', deep: 'từ 300 km trở lên' },
@@ -159,6 +165,7 @@ export const vi: Messages = {
     magnitudeType: type => `Thang đo: ${type}`,
     depth: 'Độ sâu',
     depthKm: km => `${km} km`,
+    depthWithClass: (km, depthClass) => `${km}, ${depthClass}`,
     time: 'Thời gian',
     timeUtc: time => `${time} UTC`,
     epicentre: 'Tâm chấn',
@@ -188,10 +195,14 @@ export const vi: Messages = {
     magnitudeAtLeast: mag => `Từ ${mag} trở lên`,
     sortNewest: 'Mới nhất trước',
     sortStrongest: 'Mạnh nhất trước',
-    listSummary: (n, order) => `${n} trận động đất, ${order === 'newest' ? 'mới nhất trước' : 'mạnh nhất trước'}`,
     showMore: n => `Hiển thị thêm ${n}`,
     shownOf: (shown, total) => `Đang hiển thị ${shown} trên ${total}`,
     noneMatch: 'Không có trận động đất nào khớp với bộ lọc này.',
+    tableCaption: 'Động đất trong khoảng thời gian đã chọn',
+    place: 'Vị trí',
+    feltBy: 'Số người cảm nhận',
+    viewLabel: 'Kiểu xem động đất',
+    backToList: 'Quay lại danh sách động đất',
     showing: (mag, place) => `Đang hiển thị độ lớn ${mag}, ${place}.`,
 
     aboutHeading: 'Về dữ liệu này',
@@ -208,7 +219,7 @@ export const vi: Messages = {
       usgsMap: 'USGS: động đất mới nhất trên thế giới',
       pager: 'USGS PAGER: ước tính tác động'
     },
-    footerData: 'Dữ liệu động đất: Cục Khảo sát Địa chất Hoa Kỳ (phạm vi công cộng). Dữ liệu bản đồ © những người đóng góp OpenStreetMap.',
+    footerData: 'Dữ liệu động đất: Cục Khảo sát Địa chất Hoa Kỳ (phạm vi công cộng). Bản đồ nền: Natural Earth.',
     footerDisclaimer: 'Đây không phải dịch vụ cảnh báo. Trong tình huống khẩn cấp, hãy làm theo hướng dẫn của cơ quan quốc gia và chính quyền địa phương.'
   },
 

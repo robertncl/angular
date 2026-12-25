@@ -6,7 +6,6 @@ import type { Messages } from './en';
  */
 export const zhHant: Messages = {
   appName: '煙霾觀察',
-  tagline: '東南亞空氣品質',
   pageTitle: '煙霾觀察 · 東南亞空氣品質',
   cityPageTitle: (city, aqi, category) => `${city}：美國 AQI ${aqi}（${category}）· 煙霾觀察`,
   skipToContent: '跳至主要內容',
@@ -28,8 +27,6 @@ export const zhHant: Messages = {
     unexpected: '載入空氣品質資料時發生錯誤。'
   },
 
-  overviewLabel: '區域概況',
-  overviewMeta: cities => `${cities} 個城市 · 美國 AQI`,
   worstRightNow: '目前最差：',
   loadingOverview: cities => `正在載入 ${cities} 個城市的最新讀數…`,
   readingsUnavailable: '暫時無法取得空氣品質讀數',
@@ -40,13 +37,13 @@ export const zhHant: Messages = {
   legendLabel: '各美國 AQI 等級的城市數量',
   cityCount: () => ' 個城市',
 
-  mapTitle: '地圖 · 各城市美國 AQI',
+  mapTitle: '各城市美國 AQI',
   mapLabel: '各城市美國 AQI 地圖',
   mapLoading: '正在載入地圖…',
-  mapHint: '標記顯示美國 AQI。選擇標記或清單中的城市，即可查看詳細資訊與 4 天預報。',
+  mapHint: '選擇城市即可查看目前數值與 4 天預報。',
+  mapHintPins: '標記顯示美國 AQI。選擇標記即可查看詳細資訊與 4 天預報。',
   mapAttribution: '底圖',
 
-  selectedCity: '所選城市',
   modelEstimate: time => `${time} 的模型估計值。AQI 取過去 24 小時懸浮微粒的平均值，因此空氣好轉後仍可能偏高一段時間。`,
   healthAdvice: '健康建議',
   pm25ThisHour: '本小時 PM2.5',
@@ -58,6 +55,7 @@ export const zhHant: Messages = {
   windUnavailable: '無資料',
   windCalm: '無風',
   windFrom: (kmh, direction) => `${direction}風 ${kmh} 公里/小時`,
+  windShort: (kmh, direction) => `${direction}風 ${kmh} 公里/小時`,
   ozone: '臭氧',
   carbonMonoxide: '一氧化碳',
   noReading: '這個城市目前沒有可用的讀數。',
@@ -72,13 +70,13 @@ export const zhHant: Messages = {
   forecastError: '無法載入預報',
 
   chartTitle: '每小時美國 AQI',
+  chartTitleIn: city => `${city}每小時美國 AQI`,
   chartRange: '過去 2 天及未來 4 天預報。',
   chartAriaTitle: '每小時美國 AQI 圖表。',
   chartNow: reading => `目前 ${reading}。`,
   chartForecastPeak: (reading, when) => `預報峰值 ${reading}，出現在 ${when}。`,
   chartNowLabel: '現在',
   chartPeakLabel: (aqi, when) => `峰值 ${aqi} · ${when}`,
-  chartHint: '將指標移到圖表上，即可查看每小時的數值。',
   chartKeyHistory: '模型歷史值',
   chartKeyForecast: '預報',
   chartKeyPeak: '預報峰值',
@@ -94,6 +92,14 @@ export const zhHant: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${country} ${n} 個城市` : `${n} 個城市`}，${{ worst: '空氣最差優先', best: '空氣最好優先', name: '依名稱' }[order]}`,
   noCitiesMatch: '沒有符合篩選條件的城市。',
+  tableCaption: '各城市目前數值',
+  windColumn: '風向',
+  peak4Day: '4 天峰值',
+  showAllCities: n => `顯示全部 ${n} 個城市`,
+  showFirst: n => `只顯示前 ${n} 個`,
+  views: { label: '城市檢視', list: '清單', map: '地圖' },
+  backToCities: '返回城市清單',
+  rightNow: '目前',
 
   showing: (city, aqi, category) => `正在顯示${city}：美國 AQI ${aqi}，${category}。`,
   showingNoData: city => `正在顯示${city}。`,
@@ -115,11 +121,10 @@ export const zhHant: Messages = {
     firms: 'NASA FIRMS：即時火點地圖'
   },
   footerDataBefore: '空氣品質與風資料來自 ',
-  footerDataAfter: '（CC BY 4.0），使用哥白尼大氣監測服務的資訊產生。地圖資料 © OpenStreetMap 貢獻者。',
+  footerDataAfter: '（CC BY 4.0），使用哥白尼大氣監測服務的資訊產生。底圖：Natural Earth。',
   footerDisclaimer: '本網站並非官方通告。請遵循當地主管機關的指引。',
 
   quakes: {
-    tagline: '東南亞地震',
     pageTitle: '東南亞地震 · Haze Watch',
     loading: '正在載入地震資料…',
     updated: time => `更新於 ${time}`,
@@ -137,15 +142,16 @@ export const zhHant: Messages = {
     latestNone: '找不到本地區的重大地震',
     latestUnavailable: '無法載入最近一次重大地震',
     latestShow: '在地圖上查看',
+    seeDetails: '查看詳細資料',
     unknownPlace: '未命名地點',
 
     summary: (n, mag, period) =>
       `${{ month: '過去 30 天內', year: '過去一年內', decade: '過去 10 年內', century: '1900 年以來' }[period]}共有 ${n} 次規模 ${mag} 以上地震`,
     strongest: '最強：',
 
-    mapTitle: '地圖 · 依規模和深度顯示震央',
+    mapTitle: '依規模和深度顯示震央',
     mapLabel: '地震震央地圖',
-    mapHint: '圓圈大小代表規模，顏色代表震源深度。選擇圓圈或清單中的地震即可查看詳細資料。',
+    mapHint: '圓圈越大，地震越強。選擇圓圈即可查看詳細資料。',
     keyLabel: '圖例',
     depthClasses: { shallow: '淺層', intermediate: '中層', deep: '深層' },
     depthRanges: { shallow: '70 公里以內', intermediate: '70–300 公里', deep: '300 公里以上' },
@@ -158,6 +164,7 @@ export const zhHant: Messages = {
     magnitudeType: type => `規模類型：${type}`,
     depth: '深度',
     depthKm: km => `${km} 公里`,
+    depthWithClass: (km, depthClass) => `${km}（${depthClass}）`,
     time: '時間',
     timeUtc: time => `${time}（UTC）`,
     epicentre: '震央',
@@ -186,10 +193,14 @@ export const zhHant: Messages = {
     magnitudeAtLeast: mag => `規模 ${mag} 以上`,
     sortNewest: '最新優先',
     sortStrongest: '最強優先',
-    listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新優先' : '最強優先'}`,
     showMore: n => `再顯示 ${n} 次`,
     shownOf: (shown, total) => `已顯示 ${shown} / ${total} 次`,
     noneMatch: '沒有符合篩選條件的地震。',
+    tableCaption: '所選期間內的地震',
+    place: '地點',
+    feltBy: '有感人數',
+    viewLabel: '地震檢視',
+    backToList: '返回地震清單',
     showing: (mag, place) => `正在顯示規模 ${mag} 地震，${place}。`,
 
     aboutHeading: '關於這些資料',
@@ -206,7 +217,7 @@ export const zhHant: Messages = {
       usgsMap: 'USGS：全球最新地震',
       pager: 'USGS PAGER：影響評估'
     },
-    footerData: '地震資料：美國地質調查局（公有領域）。地圖資料 © OpenStreetMap 貢獻者。',
+    footerData: '地震資料：美國地質調查局（公有領域）。底圖：Natural Earth。',
     footerDisclaimer: '本頁並非警報服務。緊急情況下，請遵循本國機構及地方政府的指示。'
   },
 

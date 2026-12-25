@@ -22,7 +22,9 @@ import {
 } from './aqi';
 import { I18n, type Messages } from '../i18n/i18n';
 
-const HEIGHT = 200;
+const DEFAULT_HEIGHT = 200;
+/** The AQI band scale down the plot's left edge, in px. */
+const RAIL_WIDTH = 8;
 const PAD = { top: 10, right: 10, bottom: 24, left: 38 };
 /** Closest two y-axis labels may sit, in px, before the upper one is dropped. */
 const MIN_TICK_GAP = 16;
@@ -76,7 +78,8 @@ export function buildChart(
   timeZone: string,
   now: number,
   width: number,
-  locale = 'en-GB'
+  locale = 'en-GB',
+  height = DEFAULT_HEIGHT
 ): ChartModel | null {
   const valid = points.filter(p => p.usAqi != null);
   if (valid.length < 2 || width < PAD.left + PAD.right + 20) return null;
@@ -93,7 +96,7 @@ export function buildChart(
   const left = PAD.left;
   const right = width - PAD.right;
   const top = PAD.top;
-  const bottom = HEIGHT - PAD.bottom;
+  const bottom = height - PAD.bottom;
   const x = (t: number) => left + ((t - t0) / span) * (right - left);
   const y = (v: number) => bottom - (Math.min(v, yMax) / yMax) * (bottom - top);
 
@@ -137,7 +140,7 @@ export function buildChart(
 
   return {
     width,
-    height: HEIGHT,
+    height,
     left,
     right,
     top,
@@ -187,16 +190,19 @@ export class AqiChartComponent {
   readonly timeZone = input.required<string>();
   /** Injectable clock, so tests don't depend on the wall time. */
   readonly now = input<number>(Date.now());
+  readonly heading = input<string>();
+  readonly height = input(DEFAULT_HEIGHT);
 
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
 
+  protected readonly railWidth = RAIL_WIDTH;
   readonly titleId = `aqi-chart-title-${nextId++}`;
   private readonly width = signal(640);
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
   protected readonly hoverIndex = signal<number | null>(null);
 
-  readonly model = computed(() => buildChart(this.points(), this.timeZone(), this.now(), this.width(), this.i18n.locale()));
+  readonly model = computed(() => buildChart(this.points(), this.timeZone(), this.now(), this.width(), this.i18n.locale(), this.height()));
 
   private readonly whenFormat = computed(() =>
     safeFormatter(
@@ -221,16 +227,16 @@ export class AqiChartComponent {
   );
 
   /**
-   * "Peak 225 · Sun 17:00", kept inside the plot. It sits above the dot unless
-   * that would put it in the row of the "Now" label, then drops below it.
+   * "Peak 225 · Sun 17:00", kept inside the plot: above the dot unless that
+   * would run off the top, then below it.
    */
   protected readonly peakMark = computed(() => {
     const m = this.model();
     const p = m?.peak;
     if (!m || !p || p.y == null) return null;
-    const anchor = p.x > m.right - 64 ? 'end' : p.x < m.left + 64 ? 'start' : 'middle';
-    const above = p.y - 10;
-    const labelY = above < m.top + 28 ? p.y + 20 : above;
+    const anchor = p.x > m.right - 70 ? 'end' : p.x < m.left + 78 ? 'start' : 'middle';
+    const above = p.y - 12;
+    const labelY = above < m.top + 10 ? p.y + 24 : above;
     return { x: p.x, y: p.y, labelY, anchor, label: this.t().chartPeakLabel(formatAqi(p.usAqi), this.peakWhenFormat().format(p.time)) };
   });
 
@@ -242,11 +248,19 @@ export class AqiChartComponent {
     return p && p.y != null ? p : null;
   });
 
-  protected readonly readout = computed(() => {
+  /** The hovered hour, beside the cursor and flipped to stay inside the frame. */
+  protected readonly tip = computed(() => {
     const p = this.hovered();
-    if (!p) return '';
+    const m = this.model();
+    if (!p || !m) return null;
     const locale = this.i18n.locale();
-    return `${this.whenFormat().format(p.time)} · US AQI ${describe(p.usAqi, this.t(), locale)} · PM2.5 ${formatConcentration(p.pm25, locale)} µg/m³`;
+    const at = (p.x - m.left) / (m.right - m.left);
+    return {
+      x: p.x,
+      shift: at > 0.7 ? '-100%' : at < 0.3 ? '0' : '-50%',
+      reading: `US AQI ${describe(p.usAqi, this.t(), locale)}`,
+      detail: `${this.whenFormat().format(p.time)} · PM2.5 ${formatConcentration(p.pm25, locale)} µg/m³`
+    };
   });
 
   constructor() {

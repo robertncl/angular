@@ -26,27 +26,7 @@
   </svg>
 </ng-template>
 
-<app-site-header [tagline]="t().tagline">
-  <p status class="updated" aria-live="polite">
-    @if (dataTime(); as data) {
-      {{ t().dataFor }} <time>{{ localTime(data) }}</time>
-      @if (updatedAt(); as at) {
-        <span class="updated__checked"> · {{ t().checked(localTime(at)) }}</span>
-      }
-    } @else if (loading()) {
-      {{ t().loadingReadings }}
-    }
-  </p>
-  <button type="button" class="button button--secondary" (click)="refresh()" [attr.aria-busy]="loading()">
-    <svg class="icon refresh-icon" [class.is-spinning]="loading()" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-      <path d="M20 4v5h-5" />
-    </svg>
-    {{ t().refresh }}
-  </button>
-</app-site-header>
-
-<main id="content" class="page" tabindex="-1">
+<ng-template #banner>
   @if (loadError(); as error) {
     <div class="alert banner" data-tone="danger" role="alert">
       <ng-container *ngTemplateOutlet="alertIcon; context: { $implicit: 'danger' }" />
@@ -64,298 +44,242 @@
       </div>
     </div>
   }
+</ng-template>
 
-  <section class="overview" aria-labelledby="overview-title">
-    <p class="label overview__kicker">{{ t().overviewLabel }} · {{ t().overviewMeta(cityCount) }}</p>
-
+<ng-template #headline>
+  <h1 id="overview-title" class="heading-1 overview__headline">
     @if (readings().length) {
-      <h2 id="overview-title" class="overview__headline">{{ overview().headline }}</h2>
-      @if (overview().worst; as w) {
-        <p class="overview__worst">
-          {{ t().worstRightNow }}
-          <button type="button" class="link-button" (click)="select(w.city.id)">{{ cityName(w.city) }}, {{ country(w.city) }}</button>
-          — US AQI {{ aqi(w.usAqi) }}
-          @if (overview().worstCategory; as wc) {
-            ({{ t().categories[wc.id].label }})
-          }
-        </p>
-      }
-      <!-- The legend below carries the same counts as text. -->
-      <div class="distribution" aria-hidden="true">
-        @for (c of categories; track c.id) {
-          @if (overview().counts.get(c.id); as n) {
-            <span class="distribution__part" [attr.data-cat]="c.id" [style.flex-grow]="n"></span>
-          }
-        }
-      </div>
+      {{ overview().headline }}
     } @else if (loading()) {
-      <h2 id="overview-title" class="overview__headline overview__headline--loading">{{ t().loadingOverview(cityCount) }}</h2>
-      <!-- Hold the space of the line and bar above, so the page doesn't jump when they arrive. -->
-      <div class="overview__worst skeleton skeleton--worst" aria-hidden="true"></div>
-      <div class="distribution skeleton" aria-hidden="true"></div>
+      <!-- One line on phones, like most headlines that replace it, so the page doesn't jump. -->
+      {{ compact() ? t().loadingReadings : t().loadingOverview(cityCount) }}
     } @else {
-      <h2 id="overview-title" class="overview__headline">{{ t().readingsUnavailable }}</h2>
+      {{ t().readingsUnavailable }}
     }
+  </h1>
+</ng-template>
 
-    <ul class="legend" role="list" [attr.aria-label]="t().legendLabel">
-      @for (c of categories; track c.id) {
-        <li class="legend__item">
-          <span class="swatch" [attr.data-cat]="c.id" aria-hidden="true"></span>
-          <span class="legend__label">{{ t().categories[c.id].label }}</span>
-          <span class="legend__range">{{ c.range }}</span>
-          @if (readings().length) {
-            <span class="legend__count">{{ overview().counts.get(c.id) }}<span class="visually-hidden">{{ t().cityCount(overview().counts.get(c.id) ?? 0) }}</span></span>
-          } @else if (loading()) {
-            <span class="legend__count" aria-hidden="true"></span>
-          }
-        </li>
+<ng-template #updated>
+  <p class="updated" aria-live="polite">
+    @if (dataTime(); as data) {
+      {{ t().dataFor }} <time>{{ localTime(data) }}</time>
+      @if (updatedAt(); as at) {
+        · {{ t().checked(localTime(at)) }}
       }
-    </ul>
-  </section>
+    } @else if (loading() && !compact()) {
+      {{ t().loadingReadings }}
+    }
+  </p>
+</ng-template>
 
-  <div class="layout">
-    <section class="card map-card" aria-labelledby="map-title">
-      <h2 id="map-title" class="card__title">{{ t().mapTitle }}</h2>
-      <div class="map-frame">
-        @defer (on viewport) {
-          <app-haze-map [readings]="readings()" [selectedId]="selectedId()" (citySelected)="select($event)" />
-        } @placeholder {
-          <div class="map-placeholder"><p>{{ t().mapLoading }}</p></div>
+<!-- How many cities are in each band: a bar for the shape of it, a legend for the numbers. -->
+<ng-template #distribution>
+  @if (readings().length) {
+    <div class="overview__bands">
+      <div class="distribution" aria-hidden="true">
+        @for (c of legend(); track c.id) {
+          @if (c.count) {
+            <span class="distribution__part" [attr.data-cat]="c.id" [style.flex-grow]="c.count"></span>
+          }
         }
       </div>
-      <p class="card__footer hint">{{ t().mapHint }}</p>
-    </section>
-
-    <section class="card detail" #detailPanel>
-      @if (selected(); as r) {
-        @let cat = selectedCategory();
-        <header class="detail__head">
-          <p class="label">{{ t().selectedCity }}</p>
-          <h2 class="detail__city">{{ cityName(r.city) }}</h2>
-          <p class="detail__place">{{ place(r.city) }}</p>
-        </header>
-
-        <div class="reading" [attr.data-cat]="cat?.id ?? 'none'">
-          <p class="reading__value">
-            <span class="reading__number">{{ aqi(r.usAqi) }}</span>
-            <span class="reading__unit">US AQI</span>
-          </p>
-          <p class="reading__label">{{ cat ? t().categories[cat.id].label : t().noData }}</p>
-        </div>
-        <p class="detail__time">
-          {{ t().modelEstimate(cityTime(r)) }}
-        </p>
-
-        @if (cat) {
-          @let tone = adviceTone(cat);
-          <div class="alert advice" [attr.data-tone]="tone">
-            <ng-container *ngTemplateOutlet="alertIcon; context: { $implicit: tone }" />
-            <div class="alert__content">
-              <p class="alert__title">{{ t().healthAdvice }}</p>
-              <p class="alert__body">{{ t().categories[cat.id].advice }}</p>
-            </div>
-          </div>
+      <ul class="legend" role="list" [attr.aria-label]="t().legendLabel">
+        @for (c of legend(); track c.id) {
+          <li class="legend__item">
+            <span class="swatch" [attr.data-cat]="c.id" aria-hidden="true"></span>
+            <span
+              ><strong>{{ c.count }}</strong
+              ><span class="visually-hidden">{{ t().cityCount(c.count) }}</span> {{ t().categories[c.id].short }}</span
+            >
+            <span class="legend__range">AQI {{ c.range }}</span>
+          </li>
         }
-
-        <dl class="metrics">
-          <div class="metric">
-            <dt>{{ t().pm25ThisHour }}</dt>
-            <dd>
-              <span><span class="metric__value">{{ concentration(r.pm25) }}</span> µg/m³</span>
-              <span>{{ t().whoGuideline(whoPm25) }}</span>
-            </dd>
-          </div>
-          <div class="metric">
-            <dt>{{ t().haze }}</dt>
-            <dd>
-              <span class="metric__value">{{ haze(r.aerosolOpticalDepth) }}</span>
-              <span>{{ t().aerosolOpticalDepth(decimal(r.aerosolOpticalDepth, 2)) }}</span>
-            </dd>
-          </div>
-          <div class="metric">
-            <dt>{{ t().wind }}</dt>
-            <dd>
-              <span class="metric__value metric__value--wind">
-                @if (r.windFrom != null && (r.windSpeed ?? 0) >= 1) {
-                  <svg class="icon wind-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                    <g [attr.transform]="'rotate(' + windArrowRotation(r) + ' 12 12)'">
-                      <path d="M12 19V5" />
-                      <path d="m6 11 6-6 6 6" />
-                    </g>
-                  </svg>
-                }
-                {{ wind(r) }}
-              </span>
-              <span>{{ t().windNote }}</span>
-            </dd>
-          </div>
-          <div class="metric">
-            <dt>PM10</dt>
-            <dd><span><span class="metric__value">{{ concentration(r.pm10) }}</span> µg/m³</span></dd>
-          </div>
-          <div class="metric">
-            <dt>{{ t().ozone }}</dt>
-            <dd><span><span class="metric__value">{{ concentration(r.ozone) }}</span> µg/m³</span></dd>
-          </div>
-          <div class="metric">
-            <dt>{{ t().carbonMonoxide }}</dt>
-            <dd><span><span class="metric__value">{{ concentration(r.carbonMonoxide) }}</span> µg/m³</span></dd>
-          </div>
-        </dl>
-
-        <div class="outlook">
-          @let state = outlookState();
-          @if (state.status === 'ready') {
-            <app-aqi-chart [points]="state.outlook.points" [timeZone]="state.outlook.timeZone" [now]="now()" />
-
-            @if (daily().length) {
-              <div class="daily-block">
-                <div class="daily__head">
-                  <h3 class="daily__title">{{ t().dailyOutlook }}</h3>
-                  <p class="daily__zone">{{ t().localTimeIn(cityName(r.city)) }}</p>
-                </div>
-                <table class="table daily">
-                  <caption class="visually-hidden">{{ t().dailyOutlook }}, {{ t().localTimeIn(cityName(r.city)) }}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ t().day }}</th>
-                      <th scope="col">{{ t().peakUsAqi }}</th>
-                      <th scope="col" class="num">{{ t().peakPm25 }} <span class="unit">µg/m³</span></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (d of daily(); track d.date) {
-                      @let dayCat = categoryOf(d.peakAqi);
-                      <tr>
-                        <th scope="row">{{ d.relative === 'today' ? t().today : d.relative === 'tomorrow' ? t().tomorrow : d.label }}</th>
-                        <td>
-                          <span class="badge" [attr.data-cat]="dayCat?.id ?? 'none'">
-                            <span class="badge__value">{{ aqi(d.peakAqi) }}</span>
-                            <span class="badge__label">{{ dayCat ? t().categories[dayCat.id].short : t().noData }}</span>
-                          </span>
-                        </td>
-                        <td class="num">{{ concentration(d.peakPm25) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          } @else if (state.status === 'error') {
-            <div class="alert inline-error" data-tone="danger" role="alert">
-              <ng-container *ngTemplateOutlet="alertIcon; context: { $implicit: 'danger' }" />
-              <div class="alert__content">
-                <p class="alert__title">{{ t().forecastError }}</p>
-                <p class="alert__body">{{ errorText(state.error) }}</p>
-                <div class="alert__actions">
-                  <button type="button" class="button button--secondary" (click)="retryOutlook()">{{ t().tryAgain }}</button>
-                </div>
-              </div>
-            </div>
-          } @else {
-            <div class="skeleton skeleton--chart" aria-hidden="true"></div>
-          }
-        </div>
-      } @else if (loading()) {
-        <div class="detail__loading" aria-hidden="true">
-          <div class="skeleton skeleton--kicker"></div>
-          <div class="skeleton skeleton--title"></div>
-          <div class="skeleton skeleton--hero"></div>
-          <div class="skeleton-metrics">
-            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-              <div class="skeleton skeleton--metric"></div>
-            }
-          </div>
-          <div class="skeleton skeleton--chart"></div>
-        </div>
-      } @else {
-        <header class="detail__head">
-          <p class="label">{{ t().selectedCity }}</p>
-          <h2 class="detail__city">{{ cityName(selectedCity()) }}</h2>
-        </header>
-        <p class="detail__empty">{{ t().noReading }}</p>
-      }
-    </section>
-
-    <section class="card list-card" aria-labelledby="cities-heading">
-      <div class="list-card__head">
-        <div class="list-card__title">
-          <h2 id="cities-heading" class="heading-section">{{ t().citiesHeading }}</h2>
-          @if (readings().length) {
-            <p class="list-card__summary">{{ listSummary() }}</p>
-          }
-        </div>
-        <div class="filters">
-          <div class="field">
-            <label for="country-filter">{{ t().country }}</label>
-            <select id="country-filter" (change)="setCountry($event)">
-              <option value="all" [selected]="countryFilter() === 'all'">{{ t().allCountries }}</option>
-              @for (c of countries; track c.code) {
-                <option [value]="c.code" [selected]="countryFilter() === c.code">{{ t().countries[c.code] }}</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="sort-order">{{ t().sort }}</label>
-            <select id="sort-order" (change)="setSort($event)">
-              <option value="worst" [selected]="sortOrder() === 'worst'">{{ t().sortWorst }}</option>
-              <option value="best" [selected]="sortOrder() === 'best'">{{ t().sortBest }}</option>
-              <option value="name" [selected]="sortOrder() === 'name'">{{ t().sortName }}</option>
-            </select>
-          </div>
-        </div>
+      </ul>
+    </div>
+  } @else if (loading()) {
+    <!-- Hold the space of the bar and legend, so the page doesn't jump when they arrive. -->
+    <div class="overview__bands" aria-hidden="true">
+      <div class="distribution skeleton"></div>
+      <div class="legend">
+        @for (i of compact() ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="skeleton skeleton--legend"></div>
+        }
       </div>
+    </div>
+  }
+</ng-template>
 
-      @if (readings().length) {
-        <ul class="city-list" role="list" aria-labelledby="cities-heading">
-          @for (r of visibleReadings(); track r.city.id) {
-            @let rowCat = categoryOf(r.usAqi);
-            <li>
-              <!-- The AQI tile carries a red fill for the worse bands. That red
-                   is data, not a button style: the row itself stays white, and
-                   selection is the Blue edge and tint, never red. -->
-              <button
-                type="button"
-                class="city-row"
-                [attr.aria-current]="r.city.id === selectedId() ? 'true' : null"
-                (click)="select(r.city.id)"
-              >
-                <span class="city-row__aqi" [attr.data-cat]="rowCat?.id ?? 'none'">
-                  <span><span class="visually-hidden">US AQI </span>{{ aqi(r.usAqi) }}</span>
-                </span>
-                <span class="city-row__text">
-                  <span class="city-row__name">{{ cityName(r.city) }}</span>
-                  <span class="city-row__place">{{ rowCat ? t().categories[rowCat.id].short : t().noData }} · {{ place(r.city) }}</span>
-                </span>
-                <span class="city-row__pm">
-                  <span class="city-row__pm-label">PM2.5</span>
-                  {{ concentration(r.pm25) }}
-                </span>
-              </button>
-            </li>
-          } @empty {
-            <li class="city-list__empty">{{ t().noCitiesMatch }}</li>
-          }
-        </ul>
-      } @else if (loading()) {
-        <div class="skeleton-list" aria-hidden="true">
-          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-            <div class="skeleton skeleton--row"></div>
-          }
-        </div>
-      }
-    </section>
+<ng-template #filters>
+  <div class="filters">
+    <div class="field">
+      <label for="country-filter">{{ t().country }}</label>
+      <select id="country-filter" (change)="setCountry($event)">
+        <option value="all" [selected]="countryFilter() === 'all'">{{ t().allCountries }}</option>
+        @for (c of countries; track c.code) {
+          <option [value]="c.code" [selected]="countryFilter() === c.code">{{ t().countries[c.code] }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort-order">{{ t().sort }}</label>
+      <select id="sort-order" (change)="setSort($event)">
+        <option value="worst" [selected]="sortOrder() === 'worst'">{{ t().sortWorst }}</option>
+        <option value="best" [selected]="sortOrder() === 'best'">{{ t().sortBest }}</option>
+        <option value="name" [selected]="sortOrder() === 'name'">{{ t().sortName }}</option>
+      </select>
+    </div>
   </div>
+</ng-template>
 
+<ng-template #reading let-r>
+  @let cat = selectedCategory();
+  <div class="reading" [attr.data-cat]="cat?.id ?? 'none'">
+    <span class="display reading__number">{{ aqi(r.usAqi) }}</span>
+    <span class="reading__side">
+      <span class="ui">US AQI</span>
+      <strong class="card-title reading__label">{{ cat ? t().categories[cat.id].label : t().noData }}</strong>
+    </span>
+  </div>
+  @if (cat) {
+    @let tone = adviceTone(cat);
+    <div class="alert advice" [attr.data-tone]="tone">
+      <ng-container *ngTemplateOutlet="alertIcon; context: { $implicit: tone }" />
+      <div class="alert__content">
+        <p class="alert__title">{{ t().healthAdvice }}</p>
+        <p class="alert__body">{{ t().categories[cat.id].advice }}</p>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<ng-template #facts let-r>
+  <dl class="facts">
+    <div class="fact">
+      <dt>{{ t().pm25ThisHour }}</dt>
+      <dd>{{ concentration(r.pm25) }} µg/m³</dd>
+      <dd class="fact__note">{{ t().whoGuideline(whoPm25) }}</dd>
+    </div>
+    <div class="fact">
+      <dt>{{ t().haze }}</dt>
+      <dd>{{ haze(r.aerosolOpticalDepth) }}</dd>
+      <dd class="fact__note">{{ t().aerosolOpticalDepth(decimal(r.aerosolOpticalDepth, 2)) }}</dd>
+    </div>
+    <div class="fact">
+      <dt>{{ t().wind }}</dt>
+      @if (r.windFrom != null && (r.windSpeed ?? 0) >= 1) {
+        <dd class="wind">
+          <svg class="icon wind__arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <g [attr.transform]="'rotate(' + windArrowRotation(r) + ' 12 12)'">
+              <path d="M12 19V5" />
+              <path d="m6 11 6-6 6 6" />
+            </g>
+          </svg>
+          {{ wind(r) }}
+        </dd>
+        <dd class="fact__note">{{ t().windNote }}</dd>
+      } @else {
+        <dd>{{ wind(r) }}</dd>
+      }
+    </div>
+    <div class="fact">
+      <dt>PM10</dt>
+      <dd>{{ concentration(r.pm10) }} µg/m³</dd>
+    </div>
+    <div class="fact">
+      <dt>{{ t().ozone }}</dt>
+      <dd>{{ concentration(r.ozone) }} µg/m³</dd>
+    </div>
+    <div class="fact">
+      <dt>{{ t().carbonMonoxide }}</dt>
+      <dd>{{ concentration(r.carbonMonoxide) }} µg/m³</dd>
+    </div>
+  </dl>
+  <p class="caption subtle">{{ t().modelEstimate(cityTime(r)) }}</p>
+</ng-template>
+
+<ng-template #outlook let-heading="heading" let-height="height">
+  @let state = outlookState();
+  @if (state.status === 'ready') {
+    <div class="outlook">
+      <app-aqi-chart
+        class="outlook__chart"
+        [points]="state.outlook.points"
+        [timeZone]="state.outlook.timeZone"
+        [now]="now()"
+        [heading]="heading"
+        [height]="height"
+      />
+      @if (daily().length) {
+        <div class="outlook__daily">
+          <div class="stack">
+            <h2 class="heading-3">{{ t().dailyOutlook }}</h2>
+            <p class="ui muted">{{ t().localTimeIn(cityName(selectedCity())) }}</p>
+          </div>
+          <table class="table daily">
+            <caption class="visually-hidden">{{ t().dailyOutlook }}, {{ t().localTimeIn(cityName(selectedCity())) }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ t().day }}</th>
+                <th scope="col">{{ t().peakUsAqi }}</th>
+                <th scope="col" class="num">{{ t().peakPm25 }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of daily(); track d.date) {
+                @let dayCat = categoryOf(d.peakAqi);
+                <tr>
+                  <th scope="row">{{ d.relative === 'today' ? t().today : d.relative === 'tomorrow' ? t().tomorrow : d.label }}</th>
+                  <td>
+                    <span class="marked">
+                      <span class="aqi" [attr.data-cat]="dayCat?.id ?? 'none'">{{ aqi(d.peakAqi) }}</span>
+                      {{ dayCat ? t().categories[dayCat.id].short : t().noData }}
+                    </span>
+                  </td>
+                  <td class="num">{{ concentration(d.peakPm25) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="caption subtle">PM2.5: µg/m³</p>
+        </div>
+      }
+    </div>
+  } @else if (state.status === 'error') {
+    <div class="alert inline-error" data-tone="danger" role="alert">
+      <ng-container *ngTemplateOutlet="alertIcon; context: { $implicit: 'danger' }" />
+      <div class="alert__content">
+        <p class="alert__title">{{ t().forecastError }}</p>
+        <p class="alert__body">{{ errorText(state.error) }}</p>
+        <div class="alert__actions">
+          <button type="button" class="button button--secondary" (click)="retryOutlook()">{{ t().tryAgain }}</button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="skeleton skeleton--chart" aria-hidden="true"></div>
+  }
+</ng-template>
+
+<ng-template #detailLoading>
+  <div class="detail-loading" aria-hidden="true">
+    <div class="skeleton skeleton--title"></div>
+    <div class="skeleton skeleton--hero"></div>
+    @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+      <div class="skeleton skeleton--fact"></div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #about>
   <section class="about" aria-labelledby="about-heading">
     <div class="about__text">
-      <h2 id="about-heading" class="heading-section">{{ t().aboutHeading }}</h2>
+      <h2 id="about-heading" class="heading-3">{{ t().aboutHeading }}</h2>
       <p>{{ t().aboutModelBefore }}<strong>{{ t().aboutModelStrong }}</strong>{{ t().aboutModelAfter }}</p>
       <p>{{ t().aboutIndex }}</p>
     </div>
     <div class="about__sources">
-      <h3 class="about__sources-title">{{ t().sourcesHeading }}</h3>
-      <ul class="sources">
+      <h3 class="heading-4">{{ t().sourcesHeading }}</h3>
+      <ul class="sources" role="list">
         <li><a href="https://www.haze.gov.sg/">{{ t().sources.sg }}</a></li>
         <li><a href="https://eqms.doe.gov.my/APIMS/main">{{ t().sources.my }}</a></li>
         <li><a href="https://ispu.kemenlh.go.id/">{{ t().sources.id }}</a></li>
@@ -365,6 +289,250 @@
       </ul>
     </div>
   </section>
+</ng-template>
+
+<app-site-header [back]="backLink()" [busy]="loading()" (refresh)="refresh()" (goBack)="detail.back()" />
+
+<main id="content" class="page" tabindex="-1">
+  @if (compact()) {
+    <!-- The list stays in the page behind the detail, so Back finds it as it was. -->
+    <div class="screen" [hidden]="detail.open()">
+      <div class="screen__head">
+        <ng-container *ngTemplateOutlet="banner" />
+        <div class="stack">
+          <ng-container *ngTemplateOutlet="headline" />
+          <ng-container *ngTemplateOutlet="updated" />
+        </div>
+        <ng-container *ngTemplateOutlet="distribution" />
+      </div>
+
+      <app-view-tabs class="screen__tabs" prefix="cities" [tabs]="viewTabs()" [(active)]="view" [label]="t().views.label" />
+      @if (view() === 'list') {
+        <section id="cities-panel-list" role="tabpanel" aria-labelledby="cities-tab-list">
+          <ng-container *ngTemplateOutlet="filters" />
+          @if (readings().length) {
+            <ul class="list list--ruled" role="list" [attr.aria-label]="t().citiesHeading">
+              @for (r of visibleReadings(); track r.city.id) {
+                @let rowCat = categoryOf(r.usAqi);
+                <li>
+                  <!-- A red chip here is data, not a control style. -->
+                  <button type="button" class="list__row city-row" (click)="select(r.city.id)">
+                    <span class="list__body">
+                      <span class="list__title city-row__name">{{ cityName(r.city) }}</span>
+                      <span class="list__meta">{{ rowCat ? t().categories[rowCat.id].short : t().noData }} · {{ place(r.city) }}</span>
+                    </span>
+                    <span class="aqi" [attr.data-cat]="rowCat?.id ?? 'none'"><span class="visually-hidden">US AQI </span>{{ aqi(r.usAqi) }}</span>
+                    <svg class="icon list__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  </button>
+                </li>
+              } @empty {
+                <li class="empty">{{ t().noCitiesMatch }}</li>
+              }
+            </ul>
+          } @else if (loading()) {
+            <div class="skeleton-rows" aria-hidden="true">
+              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div class="skeleton skeleton--row"></div>
+              }
+            </div>
+          }
+        </section>
+      } @else {
+        <section id="cities-panel-map" role="tabpanel" aria-labelledby="cities-tab-map">
+          <div class="map-frame map-frame--haze">
+            @defer {
+              <app-haze-map [readings]="readings()" (citySelected)="select($event)" />
+            } @placeholder {
+              <p class="map-placeholder">{{ t().mapLoading }}</p>
+            }
+          </div>
+          <p class="screen__hint">{{ t().mapHintPins }}</p>
+        </section>
+      }
+      <ng-container *ngTemplateOutlet="about" />
+    </div>
+
+    @if (detail.open()) {
+      <div class="screen screen--detail">
+        <ng-container *ngTemplateOutlet="banner" />
+        <div class="stack">
+          <h1 id="detail-title" class="heading-1 detail__city" tabindex="-1">{{ cityName(selectedCity()) }}</h1>
+          <p class="ui muted">{{ place(selectedCity()) }}</p>
+        </div>
+        @if (selected(); as r) {
+          <ng-container *ngTemplateOutlet="reading; context: { $implicit: r }" />
+          <ng-container *ngTemplateOutlet="outlook; context: { heading: t().chartTitle, height: 224 }" />
+          <section class="stack stack--loose">
+            <h2 class="heading-3">{{ t().rightNow }}</h2>
+            <ng-container *ngTemplateOutlet="facts; context: { $implicit: r }" />
+          </section>
+        } @else if (loading()) {
+          <ng-container *ngTemplateOutlet="detailLoading" />
+        } @else {
+          <p class="ui muted">{{ t().noReading }}</p>
+        }
+      </div>
+    }
+  } @else {
+    <ng-container *ngTemplateOutlet="banner" />
+
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="page-head">
+        <div class="page-head__text">
+          <ng-container *ngTemplateOutlet="headline" />
+          @if (overview().worst; as w) {
+            <p class="overview__worst">
+              {{ t().worstRightNow }}
+              <button type="button" class="link-button" (click)="select(w.city.id)">{{ cityName(w.city) }}, {{ country(w.city) }}</button>
+              · US AQI {{ aqi(w.usAqi) }}
+            </p>
+          } @else if (loading()) {
+            <div class="overview__worst" aria-hidden="true"><div class="skeleton skeleton--worst"></div></div>
+          }
+        </div>
+        <div class="page-head__actions">
+          <ng-container *ngTemplateOutlet="updated" />
+          <button type="button" class="button button--secondary" (click)="refresh()" [attr.aria-busy]="loading()">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+              <path d="M20 4v5h-5" />
+            </svg>
+            {{ t().refresh }}
+          </button>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="distribution" />
+    </section>
+
+    <div class="split">
+      <section class="card split__map" aria-labelledby="map-title">
+        <h2 id="map-title" class="card-title card__title">{{ t().mapTitle }}</h2>
+        <div class="map-frame map-frame--haze">
+          @defer (on viewport) {
+            <app-haze-map [readings]="readings()" [selectedId]="selectedId()" (citySelected)="select($event)" />
+          } @placeholder {
+            <p class="map-placeholder">{{ t().mapLoading }}</p>
+          }
+        </div>
+        <p class="card__footer">{{ t().mapHint }}</p>
+      </section>
+
+      <section class="card split__detail detail" #detailPanel aria-labelledby="detail-title">
+        <div class="card__body">
+          <div class="stack">
+            <h2 id="detail-title" class="heading-2 detail__city">{{ cityName(selectedCity()) }}</h2>
+            <p class="ui muted">{{ place(selectedCity()) }}</p>
+          </div>
+          @if (selected(); as r) {
+            <ng-container *ngTemplateOutlet="reading; context: { $implicit: r }" />
+            <ng-container *ngTemplateOutlet="facts; context: { $implicit: r }" />
+          } @else if (loading()) {
+            <ng-container *ngTemplateOutlet="detailLoading" />
+          } @else {
+            <p class="ui muted">{{ t().noReading }}</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="card">
+      <div class="card__body">
+        <ng-container *ngTemplateOutlet="outlook; context: { heading: t().chartTitleIn(cityName(selectedCity())), height: 290 }" />
+      </div>
+    </div>
+
+    <section class="list-section" aria-labelledby="cities-heading">
+      <div class="list-section__head">
+        <div class="stack">
+          <h2 id="cities-heading" class="heading-2">{{ t().citiesHeading }}</h2>
+          @if (readings().length) {
+            <p class="ui muted" aria-live="polite">{{ listSummary() }}</p>
+          } @else if (loading()) {
+            <div class="ui" aria-hidden="true"><div class="skeleton skeleton--summary"></div></div>
+          }
+        </div>
+        <ng-container *ngTemplateOutlet="filters" />
+      </div>
+
+      @if (readings().length) {
+        <div class="card">
+          <!-- Focusable, so a keyboard can scroll it when it's wider than the window. -->
+          <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t().tableCaption">
+            <table class="table cities">
+              <caption class="visually-hidden">{{ t().tableCaption }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t().citiesHeading }}</th>
+                  <th scope="col">US AQI</th>
+                  <th scope="col" class="num">PM2.5, µg/m³</th>
+                  <th scope="col">{{ t().haze }}</th>
+                  <th scope="col">{{ t().windColumn }}</th>
+                  <th scope="col">{{ t().peak4Day }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of tableRows(); track r.city.id) {
+                  @let rowCat = categoryOf(r.usAqi);
+                  @let peak = peaks()?.get(r.city.id);
+                  @let peakCat = categoryOf(peak);
+                  <tr class="city-row" [class.is-selected]="r.city.id === selectedId()">
+                    <th scope="row">
+                      <button
+                        type="button"
+                        class="link-button city-row__name"
+                        [attr.aria-current]="r.city.id === selectedId() ? 'true' : null"
+                        (click)="select(r.city.id)"
+                        >{{ cityName(r.city) }}</button
+                      >
+                      <span class="cities__place">{{ place(r.city) }}</span>
+                    </th>
+                    <td>
+                      <span class="marked">
+                        <span class="aqi" [attr.data-cat]="rowCat?.id ?? 'none'">{{ aqi(r.usAqi) }}</span>
+                        {{ rowCat ? t().categories[rowCat.id].short : t().noData }}
+                      </span>
+                    </td>
+                    <td class="num">{{ concentration(r.pm25) }}</td>
+                    <td>{{ haze(r.aerosolOpticalDepth) }}</td>
+                    <td>{{ windShort(r) }}</td>
+                    <td>
+                      @if (peakCat) {
+                        <span class="marked">
+                          <span class="swatch" [attr.data-cat]="peakCat.id" aria-hidden="true"></span>
+                          {{ aqi(peak) }} {{ t().categories[peakCat.id].short }}
+                        </span>
+                      } @else {
+                        –
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" class="muted">{{ t().noCitiesMatch }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (visibleReadings().length > firstRows) {
+            <div class="card__footer">
+              <button type="button" class="button button--secondary button--sm show-all" (click)="showAll.set(!showAll())">
+                {{ showAll() ? t().showFirst(firstRows) : t().showAllCities(visibleReadings().length) }}
+              </button>
+            </div>
+          }
+        </div>
+      } @else if (loading()) {
+        <div class="skeleton-rows" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="skeleton skeleton--row"></div>
+          }
+        </div>
+      }
+    </section>
+
+    <ng-container *ngTemplateOutlet="about" />
+  }
 </main>
 
 <footer class="site-footer">

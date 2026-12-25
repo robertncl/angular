@@ -1,6 +1,6 @@
 /*
- * ACME design system v5.1.0 tokens (the AQI data colours are in aqi.css).
- * Source: github.com/robertncl/DLS @ b56be90, design-system/tokens/acme.css
+ * ACME design system v6.0.1 tokens (the AQI data colours are in aqi.css).
+ * Source: github.com/robertncl/DLS @ 42d7348, design-system/tokens/acme.css
  * (section 1).
  *
  * Graphite base, ink primary, Blue interaction. Every colour has one job:
@@ -123,6 +123,17 @@
   --acme-space-20: 5rem;
   --acme-space-24: 6rem;
 
+  /* Page side padding, by window class (see the media queries below) */
+  --acme-gutter: var(--acme-space-4);
+
+  /* Control heights at pointer density; touch density raises them below */
+  --acme-control-sm: 2rem;
+  --acme-control-md: 2.5rem;
+  --acme-control-lg: 3rem;
+  --acme-touch-target: 2.75rem;
+  --acme-hit-min: 0px;
+  --acme-input-text: var(--acme-text-sm);
+
   /* Radius: 4px badges/swatches/chips, 6px buttons/inputs/rows, 10px cards
      and alerts, 12px modals; full only for switch tracks and tab counts. */
   --acme-radius-sm: 4px;
@@ -142,6 +153,8 @@
   --acme-text-xl: 1.25rem;
   --acme-text-2xl: 1.5rem;
   --acme-text-3xl: 1.875rem;
+  --acme-text-4xl: 2.25rem;
+  --acme-text-5xl: 3rem;
   --acme-leading-tight: 1.2;
   --acme-leading-snug: 1.35;
   --acme-leading-normal: 1.5;
@@ -153,8 +166,35 @@
   --acme-duration-fast: 100ms;
   --acme-duration-base: 150ms;
   --acme-duration-slow: 250ms;
+  --acme-duration-deliberate: 400ms;
   --acme-ease-out: cubic-bezier(0.2, 0.8, 0.4, 1);
 
   /* Checked controls take the interaction blue. */
   accent-color: var(--acme-color-selected);
+}
+
+/* Window classes: compact below 640px (phones), medium 640–1023px, expanded
+   from 1024px. Only the gutter and the primary navigation change between them. */
+@media (min-width: 640px) {
+  :root {
+    --acme-gutter: var(--acme-space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --acme-gutter: var(--acme-space-8);
+  }
+}
+
+/* Touch density: a thumb needs a bigger target than a pointer. Small controls
+   rise to 44px, the default to 48px, and inputs to 16px text so mobile
+   browsers don't zoom on focus. */
+@media (pointer: coarse) {
+  :root {
+    --acme-control-sm: var(--acme-touch-target);
+    --acme-control-md: 3rem;
+    --acme-hit-min: var(--acme-touch-target);
+    --acme-input-text: var(--acme-text-md);
+  }
 }

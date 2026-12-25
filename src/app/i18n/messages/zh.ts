@@ -3,7 +3,6 @@ import type { Messages } from './en';
 /** 简体中文 */
 export const zh: Messages = {
   appName: '烟霾观察',
-  tagline: '东南亚空气质量',
   pageTitle: '烟霾观察 · 东南亚空气质量',
   cityPageTitle: (city, aqi, category) => `${city}：美国 AQI ${aqi}（${category}）· 烟霾观察`,
   skipToContent: '跳到主要内容',
@@ -25,8 +24,6 @@ export const zh: Messages = {
     unexpected: '加载空气质量数据时出错。'
   },
 
-  overviewLabel: '区域概况',
-  overviewMeta: cities => `${cities} 个城市 · 美国 AQI`,
   worstRightNow: '目前最差：',
   loadingOverview: cities => `正在加载 ${cities} 个城市的最新读数…`,
   readingsUnavailable: '暂时无法获取空气质量读数',
@@ -37,13 +34,13 @@ export const zh: Messages = {
   legendLabel: '各美国 AQI 等级的城市数量',
   cityCount: () => ' 个城市',
 
-  mapTitle: '地图 · 各城市美国 AQI',
+  mapTitle: '各城市美国 AQI',
   mapLabel: '各城市美国 AQI 地图',
   mapLoading: '正在加载地图…',
-  mapHint: '标记显示美国 AQI。选择标记或列表中的城市，可查看详情和 4 天预报。',
+  mapHint: '选择城市可查看当前数值和 4 天预报。',
+  mapHintPins: '标记显示美国 AQI。选择标记可查看详情和 4 天预报。',
   mapAttribution: '底图',
 
-  selectedCity: '所选城市',
   modelEstimate: time => `${time} 的模型估算值。AQI 取过去 24 小时颗粒物的平均值，因此空气转好后仍可能偏高一段时间。`,
   healthAdvice: '健康建议',
   pm25ThisHour: '本小时 PM2.5',
@@ -55,6 +52,7 @@ export const zh: Messages = {
   windUnavailable: '不可用',
   windCalm: '无风',
   windFrom: (kmh, direction) => `${direction}风 ${kmh} 公里/小时`,
+  windShort: (kmh, direction) => `${direction}风 ${kmh} 公里/小时`,
   ozone: '臭氧',
   carbonMonoxide: '一氧化碳',
   noReading: '该城市目前没有可用读数。',
@@ -69,13 +67,13 @@ export const zh: Messages = {
   forecastError: '无法加载预报',
 
   chartTitle: '每小时美国 AQI',
+  chartTitleIn: city => `${city}每小时美国 AQI`,
   chartRange: '过去 2 天及未来 4 天预报。',
   chartAriaTitle: '每小时美国 AQI 图表。',
   chartNow: reading => `目前 ${reading}。`,
   chartForecastPeak: (reading, when) => `预报峰值 ${reading}，出现在 ${when}。`,
   chartNowLabel: '现在',
   chartPeakLabel: (aqi, when) => `峰值 ${aqi} · ${when}`,
-  chartHint: '指向图表可查看某一小时的数值。',
   chartKeyHistory: '模型历史值',
   chartKeyForecast: '预报',
   chartKeyPeak: '预报峰值',
@@ -91,6 +89,14 @@ export const zh: Messages = {
   listSummary: (n, country, order) =>
     `${country ? `${country} ${n} 个城市` : `${n} 个城市`}，${{ worst: '空气最差优先', best: '空气最好优先', name: '按名称' }[order]}`,
   noCitiesMatch: '没有符合筛选条件的城市。',
+  tableCaption: '各城市当前数值',
+  windColumn: '风向',
+  peak4Day: '4 天峰值',
+  showAllCities: n => `显示全部 ${n} 个城市`,
+  showFirst: n => `只显示前 ${n} 个`,
+  views: { label: '城市视图', list: '列表', map: '地图' },
+  backToCities: '返回城市列表',
+  rightNow: '当前',
 
   showing: (city, aqi, category) => `正在显示${city}：美国 AQI ${aqi}，${category}。`,
   showingNoData: city => `正在显示${city}。`,
@@ -111,11 +117,10 @@ export const zh: Messages = {
     firms: 'NASA FIRMS：实时火点地图'
   },
   footerDataBefore: '空气质量和风数据来自 ',
-  footerDataAfter: '（CC BY 4.0），使用哥白尼大气监测服务信息生成。地图数据 © OpenStreetMap 贡献者。',
+  footerDataAfter: '（CC BY 4.0），使用哥白尼大气监测服务信息生成。底图：Natural Earth。',
   footerDisclaimer: '本网站并非官方通告。请遵循当地主管部门的指引。',
 
   quakes: {
-    tagline: '东南亚地震',
     pageTitle: '东南亚地震 · Haze Watch',
     loading: '正在加载地震数据…',
     updated: time => `更新于 ${time}`,
@@ -133,15 +138,16 @@ export const zh: Messages = {
     latestNone: '未找到本地区的重大地震',
     latestUnavailable: '无法加载最近一次重大地震',
     latestShow: '在地图上查看',
+    seeDetails: '查看详情',
     unknownPlace: '未命名地点',
 
     summary: (n, mag, period) =>
       `${{ month: '过去 30 天内', year: '过去一年内', decade: '过去 10 年内', century: '1900 年以来' }[period]}共有 ${n} 次 ${mag} 级及以上地震`,
     strongest: '最强：',
 
-    mapTitle: '地图 · 按震级和深度显示震中',
+    mapTitle: '按震级和深度显示震中',
     mapLabel: '地震震中地图',
-    mapHint: '圆圈大小表示震级，颜色表示震源深度。选择一个圆圈或列表中的地震可查看详情。',
+    mapHint: '圆圈越大，地震越强。选择一个圆圈可查看详情。',
     keyLabel: '图例',
     depthClasses: { shallow: '浅源', intermediate: '中源', deep: '深源' },
     depthRanges: { shallow: '70 公里以内', intermediate: '70–300 公里', deep: '300 公里及以上' },
@@ -154,6 +160,7 @@ export const zh: Messages = {
     magnitudeType: type => `震级类型：${type}`,
     depth: '深度',
     depthKm: km => `${km} 公里`,
+    depthWithClass: (km, depthClass) => `${km}（${depthClass}）`,
     time: '时间',
     timeUtc: time => `${time}（UTC）`,
     epicentre: '震中',
@@ -182,10 +189,14 @@ export const zh: Messages = {
     magnitudeAtLeast: mag => `${mag} 级及以上`,
     sortNewest: '最新优先',
     sortStrongest: '最强优先',
-    listSummary: (n, order) => `${n} 次地震，${order === 'newest' ? '最新优先' : '最强优先'}`,
     showMore: n => `再显示 ${n} 次`,
     shownOf: (shown, total) => `已显示 ${shown} / ${total} 次`,
     noneMatch: '没有符合筛选条件的地震。',
+    tableCaption: '所选时段内的地震',
+    place: '地点',
+    feltBy: '有感人数',
+    viewLabel: '地震视图',
+    backToList: '返回地震列表',
     showing: (mag, place) => `正在显示 ${mag} 级地震，${place}。`,
 
     aboutHeading: '关于这些数据',
@@ -202,7 +213,7 @@ export const zh: Messages = {
       usgsMap: 'USGS：全球最新地震',
       pager: 'USGS PAGER：影响评估'
     },
-    footerData: '地震数据：美国地质调查局（公共领域）。地图数据 © OpenStreetMap 贡献者。',
+    footerData: '地震数据：美国地质调查局（公共领域）。底图：Natural Earth。',
     footerDisclaimer: '本页不是预警服务。紧急情况下，请遵循本国机构和当地政府的指示。'
   },
 

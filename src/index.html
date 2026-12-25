@@ -10,21 +10,20 @@
     Baseline CSP for deployments that don't set response headers (and for the
     Capacitor WebView). security-headers.conf sends the same policy plus
     frame-ancestors, which a meta tag cannot carry — keep the two in sync.
-    The only third parties are the Open-Meteo and USGS earthquake APIs and
-    OpenStreetMap tiles; fonts are self-hosted.
+    The only third parties are the Open-Meteo and USGS earthquake APIs; fonts
+    and the base map are self-hosted.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://air-quality-api.open-meteo.com https://api.open-meteo.com https://earthquake.usgs.gov; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <!-- Light only: ACME v5 has no dark theme. Matches --acme-color-canvas. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://air-quality-api.open-meteo.com https://api.open-meteo.com https://earthquake.usgs.gov; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- Light only: ACME v6 has no dark theme. Matches --acme-color-canvas. -->
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
   <!--
-    Start DNS and TLS for the data APIs and map tiles while the JS downloads;
-    the first fetch otherwise waits for the app to boot. The APIs are CORS
-    fetches (crossorigin); tiles are plain image loads (no crossorigin).
+    Start DNS and TLS for the data APIs while the JS downloads;
+    the first fetch otherwise waits for the app to boot. They are CORS
+    fetches, hence crossorigin.
   -->
   <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>

@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--acme-space-4);
+  border-block-end: 1px solid var(--acme-color-border);
+}
+
+/* The selected tab's 2px ink indicator sits on the hairline. */
+.tab {
+  min-block-size: var(--acme-hit-min);
+  margin-block-end: -1px;
+  padding: var(--acme-space-2) 0;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+  line-height: var(--acme-leading-normal);
+  cursor: pointer;
+  transition:
+    border-color var(--acme-duration-base) var(--acme-ease-out),
+    color var(--acme-duration-base) var(--acme-ease-out);
+}
+
+/* On touch, a zero-height strut widens short labels ("Map") to the minimum. */
+.tab::before {
+  content: '';
+  display: block;
+  inline-size: var(--acme-hit-min);
+}
+
+.tab:hover {
+  color: var(--acme-color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--acme-color-text);
+  color: var(--acme-color-text);
+}
+
+.tab__count {
+  margin-inline-start: var(--acme-space-1);
+  padding-inline: 0.375rem;
+  border-radius: var(--acme-radius-full);
+  background: var(--acme-color-surface-hover);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+}
