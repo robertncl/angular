@@ -28,8 +28,8 @@
       "terser": "5.51.4"
     },
     "@capacitor/cli": {
-      "glob": "14.0.6",
-      "tar": "8.1.0"
+      "glob": "14.0.9",
+      "tar": "8.2.3"
     }
   },
   "dependencies": {
