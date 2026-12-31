@@ -12,7 +12,7 @@
   "overrides": {
     "@hono/node-server": "2.1.8",
     "fast-uri": "3.1.9",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "hono": "4.13.18",
     "uuid": "11.1.1",
     "@napi-rs/wasm-runtime": "1.2.7",
@@ -28,7 +28,7 @@
       "terser": "5.51.4"
     },
     "@capacitor/cli": {
-      "glob": "14.0.9",
+      "glob": "15.0.20",
       "tar": "8.2.3"
     }
   },
